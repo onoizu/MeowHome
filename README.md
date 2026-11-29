@@ -51,7 +51,7 @@ The four core tables are `users`, `cats`, `applications` and `diaries`. SQLite s
 Local defaults are listed below. To override them, copy `source/.env.example` to `source/.env`. Relative paths are resolved from `source/`.
 
 | Variable | Default | Purpose |
-| --- | --- | --- |
+| --- | --- | --- | 
 | HOST | 127.0.0.1 | Listening address |
 | PORT | 3000 | HTTP port |
 | DATABASE_FILE | database/meowhome.sqlite | SQLite database file |
