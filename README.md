@@ -28,6 +28,7 @@ On an empty database, `db:seed` creates the tables and loads two accounts, seven
 
 These credentials are for a local demonstration database. Use separate browser sessions for Alex and Sam, such as a regular window and a private window.
 
+
 ## Try an adoption
 
 1. As Sam, open **Find a cat**, filter the listings and open Mochi. Submit an application and confirm permission to share it with the rehomer. Sam can edit or withdraw it under **My applications**.
