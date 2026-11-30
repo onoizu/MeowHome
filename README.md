@@ -4,6 +4,7 @@ MeowHome connects people looking to adopt a cat with owners looking to rehome on
 
 ## Run locally
 
+
 Install **Node.js 22.13 or later** and npm. From the project root, run these commands:
 
 ```sh
