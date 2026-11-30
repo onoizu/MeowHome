@@ -1,0 +1,21 @@
+-- Add fictional sample listings and a public adoption diary.
+-- Sample owners have unique, unshared passwords.
+INSERT INTO users (id, name, email, passwordHash) VALUES
+  ('demo-rehomer', 'AN MEIHUI', 'rehomer@meowhome-demo.example.test', '769a4880bd65a450bba31a1ead336409:7b5454892b896f0c7b2492ee5e649cbbf5911ac48b703f0d04b12f37a4a47576a10a6fcc08ec0bf150153024cd591b07c21fdb0e18eb7b5f85c3ba6c517e2061'),
+  ('demo-adopter', 'Sam', 'adopter@meowhome-demo.example.test', 'e0fd054b46b3033453caa372dddbba22:ebbec9825f0611e2a2fe2a525d6244e56a67b7447c36a218bd09c6455a600ce60bcdc7ba158a4d565a03f9814077c708283bd07df8f9b48bf1f42e78dd2edc66');
+
+INSERT INTO cats (id, ownerId, adopterId, name, breed, months, gender, location, health, personality, energy, care, beginner, otherPets, description, requirements, image, status) VALUES
+  ('demo-mochi', 'demo-rehomer', NULL, 'Mochi', 'Domestic Shorthair', 8, 'Female', 'Kowloon', 'Please discuss care history with the rehomer.', 'Playful', 'active', 'easy', 1, 1, 'Chases feather toys and likes watching birds by the window.', 'An indoor home with secure windows and time for daily care.', 'assets/sample-cats/01-white-kitten.jpg', 'available'),
+  ('demo-luna', 'demo-rehomer', NULL, 'Luna', 'Mixed / Unknown', 10, 'Female', 'Hong Kong Island', 'Please discuss care history with the rehomer.', 'Playful', 'active', 'easy', 1, 0, 'Enjoys short games and settles down beside a familiar person.', 'An indoor home with secure windows and time for daily care.', 'assets/sample-cats/02-silver-kitten.jpg', 'available'),
+  ('demo-oreo', 'demo-rehomer', NULL, 'Oreo', 'Domestic Shorthair', 7, 'Male', 'New Territories', 'Please discuss care history with the rehomer.', 'Gentle', 'calm', 'easy', 1, 0, 'Takes time to warm up and likes a quiet corner for afternoon naps.', 'An indoor home with secure windows and time for daily care.', 'assets/sample-cats/03-black-white-kitten.jpg', 'available'),
+  ('demo-oliver', 'demo-rehomer', NULL, 'Oliver', 'Domestic Shorthair', 42, 'Male', 'Kowloon', 'Please discuss care history with the rehomer.', 'Independent', 'calm', 'easy', 0, 0, 'Enjoys company at a distance and likes a predictable routine.', 'An indoor home with secure windows and time for daily care.', 'assets/sample-cats/04-tabby-cat.jpg', 'available'),
+  ('demo-snowy', 'demo-rehomer', NULL, 'Snowy', 'Domestic Longhair', 84, 'Female', 'New Territories', 'Please discuss care history with the rehomer.', 'Gentle', 'calm', 'regular', 1, 0, 'Likes being brushed and resting beside a sunny window.', 'An indoor home with secure windows and time for daily care.', 'assets/sample-cats/06-white-cat.jpg', 'available'),
+  ('demo-ginger', 'demo-rehomer', NULL, 'Ginger', 'Domestic Shorthair', 24, 'Male', 'Hong Kong Island', 'Please discuss care history with the rehomer.', 'Playful', 'active', 'easy', 1, 0, 'Follows people around the flat and loves chasing a soft ball.', 'An indoor home with secure windows and time for daily care.', 'assets/sample-cats/07-orange-tabby.jpg', 'available'),
+  ('demo-coco', 'demo-rehomer', NULL, 'Coco', 'Ragdoll', 36, 'Female', 'Kowloon', 'Please discuss care history with the rehomer.', 'Gentle', 'calm', 'regular', 1, 1, 'Enjoys a quiet home with regular grooming and gentle play.', 'An indoor home with secure windows and time for daily care.', 'assets/sample-cats/09-ragdoll.jpg', 'available'),
+  ('demo-honey', 'demo-rehomer', 'demo-adopter', 'Honey', 'British Shorthair (Golden Shaded)', 30, 'Female', 'Hong Kong Island', 'Please discuss care history with the rehomer.', 'Independent', 'calm', 'easy', 0, 0, 'Likes high perches and chooses when to join people on the sofa.', 'An indoor home with secure windows and time for daily care.', 'assets/sample-cats/10-golden-shaded.jpg', 'adopted');
+
+INSERT INTO applications (id, catId, userId, name, email, experience, home, reason, status) VALUES
+  ('demo-handover', 'demo-honey', 'demo-adopter', 'Sam', 'adopter@meowhome-demo.example.test', 'Previously cared for a cat', 'A quiet indoor home.', '', 'completed');
+
+INSERT INTO diaries (id, userId, catId, title, text, image, public) VALUES
+  ('demo-diary', 'demo-adopter', 'demo-honey', 'Honey has settled in', 'Honey spent the morning exploring and found a favourite spot by the window.', 'assets/sample-cats/10-golden-shaded.jpg', 1);

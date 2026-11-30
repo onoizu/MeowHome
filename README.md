@@ -25,7 +25,7 @@ netlify link
 netlify deploy --prod --context production --dir client
 ```
 
-The deploy command applies SQL migrations from `source/netlify/database/migrations/`. Netlify provides the database connection and the Blob store credentials at runtime.
+The deploy command applies SQL migrations from `source/netlify/database/migrations/`. The sample catalogue includes seven available cats and one public adoption diary. The photos are bundled in the client. Netlify provides the database connection and Blob store credentials at runtime.
 
 For the SQLite version and local setup instructions, use the [main branch](https://github.com/onoizu/MeowHome/tree/main).
 

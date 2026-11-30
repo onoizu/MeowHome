@@ -11,7 +11,7 @@ test("MeowHome complete adoption flow", async (t) => {
   const connectionString = await database.start();
   t.after(() => database.stop());
   const migrations = path.join(__dirname, "../netlify/database/migrations");
-  await database.applyMigrations(migrations);
+  await database.applyMigrations(migrations, "20261130_initial");
   const files = new Map();
   const uploads = {
     async set(key, blob) {
@@ -733,4 +733,32 @@ test("MeowHome complete adoption flow", async (t) => {
       );
     },
   );
+
+  await t.test("sample migration preserves existing records and serves seeded images", async () => {
+    const existingCats = (await guest("/cats")).data;
+    const existingProfile = (await owner("/auth/me")).data;
+    const uploadImage = existingCats.find((cat) => cat.image.startsWith("/uploads/")).image;
+
+    assert.deepEqual(await database.applyMigrations(migrations), ["20261201000000_sample_catalogue"]);
+    assert.deepEqual(await database.applyMigrations(migrations), []);
+
+    const allCats = (await guest("/cats")).data;
+    for (const cat of existingCats) {
+      assert.deepEqual(allCats.find((row) => row.id === cat.id), cat);
+    }
+    assert.deepEqual((await owner("/auth/me")).data, existingProfile);
+    assert.equal((await guest(uploadImage)).status, 200);
+
+    const sampleCats = allCats.filter((cat) => cat.id.startsWith("demo-") && cat.status === "available");
+    assert.equal(sampleCats.length, 7);
+    assert.ok(sampleCats.every((cat) => cat.ownerName === "AN MEIHUI"));
+    const sampleDiary = (await guest("/stories")).data.find((story) => story.id === "demo-diary");
+    assert.equal(sampleDiary.title, "Honey has settled in");
+    for (const listing of [...sampleCats, sampleDiary]) {
+      const response = await fetch(new URL(listing.image, base));
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get("content-type"), /^image\/jpeg/);
+      await response.arrayBuffer();
+    }
+  });
 });
