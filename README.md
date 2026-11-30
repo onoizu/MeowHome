@@ -48,7 +48,7 @@ The browser uses HTML, CSS and JavaScript and sends JSON requests to the Node.js
 
 ## Deployment
 
-The [live MeowHome site](https://meowhome-comp3421.netlify.app/) runs Express on Netlify Server. Netlify Database (Postgres) stores account and adoption records, and Netlify Blobs stores uploaded photos. To try the live site, register there. Online accounts and uploads persist across deployments. The public site and the local SQLite installation each have their own data. Deployment source and setup are in the [`netlify-deploy` branch](https://github.com/onoizu/MeowHome/tree/netlify-deploy).
+The Netlify deployment is configured to run Express on Netlify Server, with PostgreSQL for application records and Netlify Blobs for uploaded images. On 30 November 2026, the public home page and adoption API both returned HTTP 404. Use the local SQLite setup above for the demonstration. [Deployment URL](https://meowhome-comp3421.netlify.app/) · [Deployment branch](https://github.com/onoizu/MeowHome/tree/netlify-deploy)
 
 ## Operational limits
 
