@@ -39,6 +39,7 @@ These credentials are for a local demonstration database. Use separate browser s
 
 Users can also register, change their nickname, upload or reset their avatar, change their password, save favourites, take a five-question matching quiz and track their care preparation checklist.
 
+
 ## Code and storage
 
 | Location | Responsibility |
