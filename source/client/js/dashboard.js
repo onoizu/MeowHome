@@ -1,4 +1,4 @@
-/* dashboard.js：我的申请、发布、收藏、日记和个人资料。修改通过 store.js 调用 API。 */
+/* Manage applications, listings, favourites, diaries and profile details. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   const U = MeowUI,

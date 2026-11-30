@@ -1,4 +1,4 @@
-// applications.js：领养流程。申请、接受、交接和取消都在事务中检查最新状态。
+// Check adoption status changes inside a transaction.
 const express = require("express");
 const { randomUUID } = require("node:crypto");
 const { requireUser } = require("../auth");
@@ -119,7 +119,7 @@ function applications(db) {
         db.prepare("UPDATE cats SET status='reserved' WHERE id=?").run(catId);
       }
 
-      // 交接前取消已接受的申请，猫咪重新开放，其他申请继续等待。
+      // Cancelling acceptance reopens the listing and preserves other applications.
       const cancelledAcceptance =
         application.status === "accepted" &&
         (nextStatus === "withdrawn" || nextStatus === "rejected");

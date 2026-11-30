@@ -1,4 +1,4 @@
-// database.js：打开 SQLite、建表和事务。业务查询放在各 routes 文件中。
+// Open SQLite, initialise the schema and run transactions.
 
 const { DatabaseSync } = require("node:sqlite");
 const fs = require("node:fs");

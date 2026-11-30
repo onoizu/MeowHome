@@ -1,5 +1,5 @@
-/* home.js：首页分区动效、年龄筛选、领养步骤和数据库照片。
- * IntersectionObserver 做一次性渐入；requestAnimationFrame 合并滚动更新，无动画库。 */
+/* Home page interactions and adoption listings.
+ * Reveal sections on entry and batch scroll updates with requestAnimationFrame. */
 document.addEventListener("DOMContentLoaded", async () => {
   const U = MeowUI;
   const esc = U.escapeHTML;
@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const movingPhotos = [...document.querySelectorAll("[data-parallax]")];
   let frame = null;
 
-  // 内容默认可见，只有支持观察器的设备才启用进入视口的渐入效果。
+  // Keep content visible until the observer is available.
   const revealObserver =
     "IntersectionObserver" in window
       ? new IntersectionObserver(
@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   window.addEventListener("resize", requestScrollUpdate);
   window.addEventListener("load", requestScrollUpdate);
 
-  // 点击展开某一步时，关闭其他步骤，并淡入对应照片。
+  // Show the photo for the selected adoption step.
   const steps = [...document.querySelectorAll(".home-process-step")];
   steps.forEach((step) =>
     step.addEventListener("toggle", () => {
@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   );
   renderCats();
 
-  // 保留照片悬停资料；触屏先点按展开，第二次点按进入详情。
+  // On touch screens, tap once for details and again to open the profile.
   grid.addEventListener("click", (event) => {
     const link = event.target.closest(".home-cat-link");
     if (!link) return;
@@ -162,7 +162,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         .forEach((cat) => cat.classList.remove("is-revealed"));
   });
 
-  // 只展示真实保存且公开的日记；没有日记时保留写作入口，不添加虚构故事。
+  // Show published diary entries and the writing link.
   const diaries = MeowStore.stories()
     .filter((story) => story.public)
     .sort((a, b) => b.created.localeCompare(a.created))

@@ -1,19 +1,17 @@
-# AI use declaration (working record)
+# AI use declaration
 
-## Route and tool
+## Coding route and tool
 
-Vibe coding route. OpenAI Codex assisted with planning, code generation, refactoring, debugging and verification. AI-generated code is included; this project does not claim the hand-coding bonus. The exact model/version should be copied from the application record before submission rather than guessed.
+The project uses the vibe coding route. AI-generated code is included in the submission. OpenAI Codex assisted with planning, code generation, refactoring, debugging and verification. GPT-6.2 Astra and GPT-6.2 Sol were used during the final repository review. Earlier Codex model versions were not recorded.
 
-## Assisted parts
+## AI-assisted work
 
-- The initial HTML/CSS/JavaScript interface, interactions and English/Traditional Chinese text.
-- Reorganising the existing client into `source/client/`.
-- Express routes, SQLite schema, session authentication, validation and image handling in `source/server/` and `source/database/`.
-- Replacing localStorage business data with Fetch API calls and connecting forms/dashboard actions.
-- API integration tests and local setup/API/testing documentation.
-- English README and a Chinese Word implementation handoff for the other group member.
+- Initial HTML, CSS, JavaScript interactions and bilingual interface copy.
+- Client directory structure and the Fetch API integration for listings, applications, diaries and account actions.
+- Express routes, SQLite schema, session authentication, input validation, image handling and server-side permissions.
+- Deployment adaptation for Netlify Server, PostgreSQL and Blob storage.
+- Integration tests, code comments, setup instructions, API documentation and the internal implementation handoff.
 
 ## Verification
 
-Automated API tests use temporary databases and real HTTP requests. Isolated browser checks use two registered accounts to publish, apply, edit, accept, complete handover and manage private/public diaries. Database restart, access control, competing acceptance, responsive layout and browser error checks are included. Details are recorded in `docs/testing.md`.
-
+API integration tests use isolated databases and real HTTP requests. Browser checks cover registering two accounts, publishing a listing, applying, confirming handover and changing diary visibility. Additional checks cover persistence across a restart, access control, simultaneous acceptance and responsive layouts. [Test results](docs/testing.md)

@@ -1,5 +1,5 @@
-// index.js：本地启动入口。
-// 数据库和图片均保存在 source/database 下
+// Start the local HTTP server.
+// Store local records and uploads under source/database.
 const { createApp } = require("./app");
 const app = createApp();
 const host = process.env.HOST || "127.0.0.1";

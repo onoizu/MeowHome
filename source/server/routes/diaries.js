@@ -1,4 +1,4 @@
-// diaries.js：公开日记和作者自己的私密日记；只有完成领养的人可以写对应猫咪的日记。
+// Manage public and private diaries after an adoption is completed.
 
 
 const express = require("express");

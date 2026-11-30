@@ -1,4 +1,4 @@
-// app.js：配置 Express、中间件和路由；不在这里编写业务流程。
+// Configure Express middleware and mount feature routes.
 const express = require("express");
 const path = require("node:path");
 const fs = require("node:fs");

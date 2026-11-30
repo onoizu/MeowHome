@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS applications (
     ('pending','contacting','accepted','completed','rejected','withdrawn','closed')),
   created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
--- 重复点击和两个请求同时接受申请时，也由数据库保护唯一性。
+-- Enforce uniqueness for concurrent applications and acceptances.
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_request ON applications(catId,userId)
   WHERE status IN ('pending','contacting','accepted','completed');
 CREATE UNIQUE INDEX IF NOT EXISTS one_adopter_per_cat ON applications(catId)

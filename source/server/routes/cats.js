@@ -1,4 +1,4 @@
-// cats.js：公开列表和详情；只有送养者可以修改或删除自己的可编辑发布。
+// List cats and enforce ownership on changes to listings.
 const express = require("express");
 const { randomUUID } = require("node:crypto");
 const { requireUser } = require("../auth");

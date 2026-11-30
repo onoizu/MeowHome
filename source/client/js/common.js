@@ -1,5 +1,5 @@
-/* common.js：公共 SVG 图标、导航、提示、弹窗、猫咪卡片与小工具。
- * 所有输入在插入 HTML 前均使用 escapeHTML；服务器负责身份认证和权限检查。 */
+/* Shared navigation, icons, cards and dialogs.
+ * Escape input before inserting it into HTML. The server checks permissions. */
 window.MeowUI = (() => {
   const paths = {
     arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
@@ -47,7 +47,7 @@ window.MeowUI = (() => {
       : "assets/images/hero.jpg";
   }
   function avatar(userId, image) {
-    // 注册时生成的随机 UUID 让每个账号获得稳定的默认颜色。
+    // Use the account UUID to choose a stable default colour.
     let color = 0;
     for (const character of userId) color = (color * 31 + character.charCodeAt(0)) % 4;
     const src = image ? safeImage(image) : "assets/images/default-avatar.svg";
@@ -123,7 +123,7 @@ window.MeowUI = (() => {
       document.querySelector("main").prepend(message);
       return;
     }
-    // 共用品种目录：显式英文 value 不随界面翻译变化。
+    // Keep breed values in English when translating the labels.
     document.querySelectorAll("select[data-breeds]").forEach((select) => {
       MeowData.breedGroups.forEach((group) => {
         const optgroup = document.createElement("optgroup");
@@ -159,7 +159,7 @@ window.MeowUI = (() => {
       account.textContent = "Sign in";
       account.hidden = !!u;
     }
-    // 点击下拉、外部点击、Escape 与方向键；桌面与手机共用同一份导航。
+    // Support pointer and keyboard navigation on both layouts.
     const menu = document.getElementById("menu-toggle");
     const nav = document.getElementById("main-nav");
     const triggers = [...document.querySelectorAll(".nav-trigger")];

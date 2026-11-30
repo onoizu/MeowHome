@@ -1,4 +1,4 @@
-/* base.css：全站设计变量、基础标签、导航、页脚、按钮、卡片、表单与弹窗。 */
+/* Shared colours, layout, navigation, forms, cards and dialogs. */
 :root {
   --ink: #243b33;
   --muted: #6d776f;
@@ -322,7 +322,7 @@ svg {
 .skip-link:focus {
   top: 10px;
 }
-/* 公共导航：桌面横排，手机切换折叠菜单。 */
+/* Use a collapsible menu on small screens. */
 .site-header {
   height: 88px;
   position: sticky;
@@ -957,7 +957,7 @@ svg {
   }
 }
 
-/* 点击展开的分组导航：按钮负责展开，链接只负责跳转。 */
+/* Group navigation links under a disclosure button. */
 .nav-dropdown {
   height: 100%;
   position: relative;
@@ -1202,7 +1202,7 @@ html[lang="zh-Hant"] h2 {
   }
 }
 
-/* 精简文字导航：无装饰图标、无副标题，与首页的照片布局一致。 */
+/* Text navigation for the photo-led layout. */
 .site-header .brand-name {
   font-size: 31px;
 }

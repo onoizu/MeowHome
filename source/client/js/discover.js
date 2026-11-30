@@ -1,4 +1,4 @@
-/* discover.js：组合筛选、搜索防抖、排序、分页和可见页面的自动刷新。 */
+/* Filter, sort, paginate and refresh the adoption feed. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   const form = document.getElementById("filter-form"),
@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let shownResults = null;
   const pageSize = 6;
   const refreshInterval = 10000;
-  // 手机端收起筛选；桌面始终显示左侧栏，CSS sticky 保持滚动位置。
+  // Collapse filters on mobile and keep the desktop panel visible.
   const panel = document.getElementById("filter-panel");
   const filterToggle = document.getElementById("filter-toggle");
   filterToggle.addEventListener("click", () => {
@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const query = search.value.trim();
     if (query) {
-      // 搜索 API 使用英文标签，繁体中文界面也可以按显示的标签搜索。
+      // Translate search labels back to the English values used by the API.
       const translation = Object.entries(MeowTranslations).find(
         ([, label]) => label.trim().toLowerCase() === query.toLowerCase(),
       );
@@ -118,7 +118,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (currentRequest === requestId) fetching = false;
     }
 
-    // 筛选条件可能在等待响应时已经变了，只显示最后一次请求的结果。
+    // Ignore stale responses when filters change during a request.
     if (currentRequest !== requestId) return false;
     if (
       automatic &&

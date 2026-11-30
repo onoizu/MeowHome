@@ -1,4 +1,4 @@
-/* discover.css：领养广场。桌面左侧分组筛选保持可见，右侧猫咪网格独立向下浏览。 */
+/* Keep the filter panel visible beside the results on desktop. */
 .discover-layout {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
@@ -167,7 +167,7 @@
 .filter-chip span {
   margin-left: 7px;
 }
-/* 结果底部分页：页号、前后翻页和当前页提示。 */
+/* Page numbers and navigation controls. */
 .pagination {
   flex-wrap: wrap;
   padding-top: 24px;

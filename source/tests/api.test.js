@@ -1,4 +1,4 @@
-// API 集成测试：临时数据库、独立用户和真实 HTTP 请求，不改动日常使用的数据。
+// Exercise the API over HTTP using isolated accounts and a temporary database.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

@@ -1,11 +1,11 @@
-// images.js：把前端压缩后的照片保存为文件；数据库只存图片路径。
+// Save uploaded files and store their paths in the database.
 const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { fail } = require("./validation");
 function saveImage(value, uploads, allowedPaths = []) {
   if (typeof value !== "string") fail("Please add a photograph.");
-  // 编辑时只能沿用当前记录的照片，不接受任意路径。
+  // An edit can reuse only an image already linked to the record.
   if (allowedPaths.includes(value)) return value;
   const match =
     /^data:image\/(jpeg|png|webp);base64,([a-zA-Z0-9+/]+={0,2})$/.exec(value);

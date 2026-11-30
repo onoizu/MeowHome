@@ -1,4 +1,4 @@
-// preferences.js：当前用户的收藏和接猫清单。
+// Save favourites and preparation checklist items for the signed-in user.
 const express = require("express");
 const { requireUser } = require("../auth");
 const { fail } = require("../validation");

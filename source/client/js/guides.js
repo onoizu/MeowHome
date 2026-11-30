@@ -1,4 +1,4 @@
-/* guides.js：固定入门文章、原生 dialog 阅读和数据库准备清单；不需要 CMS。 */
+/* Display care articles and save checklist progress. */
 document.addEventListener("DOMContentLoaded", async () => {
   const U = MeowUI;
   const articles = {

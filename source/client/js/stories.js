@@ -1,4 +1,4 @@
-/* stories.js：公开日记列表与全文弹窗。私密日记只在作者个人中心展示。 */
+/* List public diaries and open full entries in a dialog. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   const U = MeowUI,
