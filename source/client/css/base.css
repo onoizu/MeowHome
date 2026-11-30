@@ -140,6 +140,30 @@ svg {
 .text-link:hover {
   color: var(--green);
 }
+.cat-head-bubble {
+  position: relative;
+  isolation: isolate;
+  border-radius: 42% 42% 46% 46% / 48% 48% 52% 52%;
+  background: var(--bubble-color);
+}
+.cat-head-bubble::before,
+.cat-head-bubble::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--bubble-ear-top, -7px);
+  width: var(--bubble-ear-width, 25px);
+  height: var(--bubble-ear-height, 24px);
+  background: var(--bubble-color);
+  clip-path: polygon(9% 8%, 16% 2%, 23% 4%, 100% 70%, 100% 100%, 0 100%);
+}
+.cat-head-bubble::before {
+  inset-inline-start: var(--bubble-ear-inset, 12px);
+}
+.cat-head-bubble::after {
+  inset-inline-end: var(--bubble-ear-inset, 12px);
+  transform: scaleX(-1);
+}
 .section-head {
   display: flex;
   justify-content: space-between;

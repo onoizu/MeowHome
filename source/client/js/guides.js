@@ -1,11 +1,9 @@
 /* guides.js：固定入门文章、原生 dialog 阅读和数据库准备清单；不需要 CMS。 */
 document.addEventListener("DOMContentLoaded", async () => {
-  if (!(await MeowStore.ready)) return;
   const U = MeowUI;
   const articles = {
     prepare: {
       title: "Adoption preparation",
-      category: "Getting ready",
       image: "hero",
       intro: "Equipment, home safety and household responsibilities.",
       body: [
@@ -25,7 +23,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     settle: {
       title: "Settling in",
-      category: "Settling in",
       image: "pepper",
       intro: "Introductions, routine and a quiet room.",
       body: [
@@ -45,7 +42,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     routine: {
       title: "Daily care",
-      category: "Everyday care",
       image: "cleo",
       intro: "Feeding, litter care, grooming and play.",
       body: [
@@ -65,7 +61,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     },
     commitment: {
       title: "Long-term care",
-      category: "Responsible adoption",
       image: "milo",
       intro: "Budget, travel arrangements and veterinary care.",
       body: [
@@ -84,11 +79,23 @@ document.addEventListener("DOMContentLoaded", async () => {
       ],
     },
   };
-  document.getElementById("guide-grid").innerHTML = Object.entries(articles)
-    .filter(([key]) => key !== "prepare")
+  document.getElementById("guide-roadmap").innerHTML = Object.entries(articles)
     .map(
-      ([key, a]) =>
-        `<article class="guide-card"><img src="assets/images/${a.image}.jpg" alt="A cat at home" loading="lazy"><div><span class="pill">${a.category}</span><h3>${a.title}</h3><p>${a.intro}</p><button type="button" class="text-link" data-article="${key}">Read the guide ${U.icon("arrow")}</button></div></article>`,
+      ([key, article], index) =>
+        `<li class="guide-stage">
+          <svg class="guide-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 25 0 C 25 48 75 52 75 100" vector-effect="non-scaling-stroke" />
+          </svg>
+          <span class="guide-node" aria-hidden="true">${index + 1}</span>
+          <article class="guide-card">
+            <img src="assets/images/${article.image}.jpg" alt="A cat at home" loading="${index === 0 ? "eager" : "lazy"}">
+            <div>
+              <h2>${article.title}</h2>
+              <p>${article.intro}</p>
+              <button class="guide-bubble cat-head-bubble" type="button" data-article="${key}">Read the guide</button>
+            </div>
+          </article>
+        </li>`,
     )
     .join("");
   document.addEventListener("click", (e) => {
@@ -101,10 +108,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       `<p>${a.intro}</p>` +
       a.body
         .map(([title, text]) => `<h3>${title}</h3><p>${text}</p>`)
-        .join("") +
-      '<p class="source-note">Educational overview. For detailed information, visit <a href="https://www.spca.org.hk/zh-hant/adoption/which-pet-is-for-you/which-pet-is-for-you-cats/" target="_blank" rel="noopener noreferrer">SPCA’s cat care information</a> and consult your veterinary professional.</p>';
+        .join("");
     document.getElementById("article-dialog").showModal();
   });
+  if (!(await MeowStore.ready)) return;
   function checklist() {
     const checked = MeowStore.checklist();
     document.getElementById("checklist-items").innerHTML = MeowData.checklist

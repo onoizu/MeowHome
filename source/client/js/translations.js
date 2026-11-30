@@ -350,17 +350,11 @@ window.MeowTranslations = {
   "Think through the commitment, prepare your space, and make room for a new routine.":
     "了解領養承諾、準備空間，迎接新的生活作息。",
   "Read the guide": "閱讀指南",
-  "Our short guides are educational introductions. For detailed advice, consult":
-    "以下指南為入門介紹。詳細建議請參考",
-  "SPCA's cat adoption and care information": "SPCA 貓咪領養與照護資訊",
-  "and your veterinary professional.": "並諮詢獸醫專業人士。",
   "A home, thoughtfully ready": "用心準備一個家",
   "Your welcome-home checklist.": "你的接貓準備清單。",
   "A few essentials to work through before your new companion arrives.":
     "在新夥伴到來之前，完成幾項基本準備。",
   "Little steps count": "每一小步，都很重要",
-  "Progress is saved in this browser for your current profile.":
-    "進度會儲存在此瀏覽器的目前使用者資料中。",
   "Agree on care responsibilities at home": "與家人商量照護分工",
   "Check that your home permits cats": "確認居住環境允許養貓",
   "Prepare secure windows and doors": "做好門窗安全防護",
@@ -570,10 +564,7 @@ window.MeowTranslations = {
   Neutered: "已絕育",
   Spayed: "已絕育",
   "Vet-checked": "已接受獸醫檢查",
-  "Getting ready": "領養準備",
   "Settling in": "適應新家",
-  "Everyday care": "日常照護",
-  "Responsible adoption": "負責任的領養",
   "The first days, at their pace.": "初到新家，跟隨牠的步調。",
   "A new home is a big change. Leave room for a gentle beginning.":
     "新家代表很大的改變，給牠一個溫柔適應的開始。",
@@ -619,10 +610,6 @@ window.MeowTranslations = {
   "Keep learning": "持續學習",
   "Use reliable care resources and build a relationship with your veterinary professional. Review your plans as your companion’s needs change.":
     "使用可靠的照護資訊，與獸醫建立聯繫，並隨著貓咪的需要改變而調整計劃。",
-  "Educational overview. For detailed information, visit":
-    "本文為入門概述，詳細資訊請參考",
-  "SPCA’s cat care information": "SPCA 貓咪照護資訊",
-  "and consult your veterinary professional.": "並諮詢獸醫專業人士。",
   "Read this story": "閱讀這個故事",
   "The MeowHome community": "MeowHome 社群",
   "MeowHome foster community": "MeowHome 暫養社群",
@@ -738,8 +725,6 @@ window.MeowTranslations = {
   "Start questionnaire": "開始問卷",
   "Matching results": "配對結果",
   "View results": "查看結果",
-  "Suggestions compare profile details and do not guarantee compatibility.":
-    "建議根據貓咪資料配對，不保證實際適合程度。",
   "Preferred energy level?": "偏好的活躍程度？",
   "Cat-care experience?": "你的養貓經驗？",
   "Grooming preference?": "可接受的毛髮護理頻率？",

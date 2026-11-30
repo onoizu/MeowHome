@@ -114,31 +114,7 @@
       </header>
       <div class="guides-layout">
         <section aria-label="Cat care articles">
-          <article class="guide-feature">
-            <img
-              src="assets/images/hero.jpg"
-              alt="A relaxed cat in a quiet home"
-            />
-            <div>
-              <h2>Adoption preparation</h2>
-              <p>Equipment, home safety and household responsibilities.</p>
-              <button class="text-link" type="button" data-article="prepare">
-                Read the guide <span data-icon="arrow"></span>
-              </button>
-            </div>
-          </article>
-          <div class="guide-grid" id="guide-grid"></div>
-          <p class="source-note">
-            Our short guides are educational introductions. For detailed advice,
-            consult
-            <a
-              href="https://www.spca.org.hk/zh-hant/adoption/which-pet-is-for-you/which-pet-is-for-you-cats/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >SPCA's cat adoption and care information</a
-            >
-            and your veterinary professional.
-          </p>
+          <ol class="guide-roadmap" id="guide-roadmap" role="list"></ol>
         </section>
         <aside class="checklist-panel" id="checklist">
           <h2>Preparation checklist</h2>
@@ -152,13 +128,10 @@
             aria-label="Preparation checklist progress"
           ></progress>
           <div class="checklist-items" id="checklist-items"></div>
-          <p class="source-note">
-            Progress is saved in this browser for your current profile.
-          </p>
         </aside>
       </div>
     </main>
-    <dialog class="dialog" id="article-dialog">
+    <dialog class="dialog" id="article-dialog" aria-labelledby="article-title">
       <div class="dialog-inner">
         <div class="dialog-head">
           <div>
@@ -182,14 +155,7 @@
         <div class="footer-top">
           <div>
             <a class="brand" href="index.html"
-              ><svg class="brand-icon" viewBox="0 0 44 48" aria-hidden="true">
-                <path
-                  d="M8 17 5 5l12 6c3-1 7-1 10 0L39 5l-3 12c5 10-3 23-14 26C11 40 3 27 8 17Z"
-                />
-                <path
-                  d="M15 23h1m12 0h1M20 28l2 2 2-2m-2 2v4m0 0-4 2m4-2 4 2M4 27l10 2M2 34l12-1m16-4 10-2m-10 6 12 1"
-                /></svg
-              ><span class="brand-name"
+              ><img class="brand-icon" src="assets/images/brand-cat.svg" alt="" /><span class="brand-name"
                 >MeowHome<span class="brand-dot">.</span></span
               ></a
             >
