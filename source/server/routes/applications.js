@@ -1,4 +1,4 @@
-// applications.js：领养流程。申请、接受、交接和取消都在事务中检查最新状态。
+// Validate application and adoption changes in a transaction.
 const express = require("express");
 const { randomUUID } = require("node:crypto");
 const { requireUser } = require("../auth");

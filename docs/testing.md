@@ -1,16 +1,22 @@
-# MeowHome 测试结果
+# MeowHome test results
 
-Run `npm test` from `source/` with Node.js 24 or later. The 11 checks use a disposable Postgres database and an in-memory image store.
+On the Netlify branch, the 11 API tests exercise temporary PostgreSQL and an in-memory image store. The SQLite and Chrome results below document the local version in the main branch.
 
-| 测试操作 | 预期结果 | 实测 |
+The API suite runs over HTTP with an isolated SQLite database and a temporary upload directory. Run `npm test` from `source/`. The Node test runner counts ten subtests and their enclosing test.
+
+The following cases were verified on 28 November 2026 using Node.js 25.5.0, SQLite and Chrome.
+
+| Test | Expected behaviour | Result |
 | --- | --- | --- |
-| 在干净副本安装依赖，两次运行 `npm run db:seed` | 两个测试账号可以登录，7 只猫待领养，1 篇公开日记，第二次运行保留已有记录 | 通过 |
-| 查看演示猫咪和分页 | 共两页，所有猫咪照片均可读取 | 通过 |
-| 在独立浏览器窗口注册两个账号，送养者上传照片、发布并编辑资料 | 领养者可在广场看到更新的资料并收藏 | 通过 |
-| 填写、修改领养申请；测试省略选填项、超长文字和未勾选同意 | 合法申请可查看和编辑，无效提交收到错误反馈 | 通过 |
-| 对同一只猫同时接受两份申请，再取消接受 | 只有一份被接受，取消后猫咪重新开放 | 通过 |
-| 确认交接、重新载入及重启服务 | 猫咪已领养，其他待处理申请已关闭，持久化记录可读取 | 通过 |
-| 上传私密日记照片，再将同一日记改为公开、改回私密 | 私密时仅作者可读取该日记及独立上传的照片，公开时访客可读 | 通过 |
-| 更新头像，单独修改昵称，再恢复默认 | 修改昵称保留头像，恢复默认后清理不再使用的图片 | 通过 |
-| 在繁体中文界面完成送养、申请、交接、编辑日记，检查 9 页的手机布局 | 浏览器操作完成，360px 宽度未见横向溢出 | 通过 |
-| 配置 HTTPS 外部来源，在本地模拟反向代理后的登录请求 | 登录成功，服务器返回带 Secure 属性的会话 cookie | 通过 |
+| Install from a clean copy and run `npm run db:seed` twice | Two working test accounts, seven available cats and one public diary. The second run preserves data. | Pass |
+| Browse the seeded feed | Two pages with readable images. | Pass |
+| Register two users in separate browser sessions, then publish and edit a photo listing | The adopter sees the changes and can save the listing. | Pass |
+| Submit and edit an application with optional fields omitted, excessive text or missing consent | Valid requests can be edited. Invalid requests show an error. | Pass |
+| Submit two concurrent acceptances for the same cat, then cancel the accepted application | Exactly one acceptance succeeds. Cancelling opens the listing again. | Pass |
+| Confirm handover, reload the page and restart the server | The cat remains adopted and competing applications remain closed. | Pass |
+| Upload a photo to a private diary, make it public and make it private again | Access to the entry and its independent upload follows the visibility setting. | Pass |
+| Change an avatar, change the nickname and restore the default avatar | The nickname edit retains the avatar. Restoring the default removes an unused upload. | Pass |
+| Complete publishing, application, handover and diary editing in Traditional Chinese | The flow works in Traditional Chinese and all nine pages fit a 360 px viewport. | Pass |
+| Sign in through a simulated HTTPS reverse proxy | The session cookie includes the Secure attribute. | Pass |
+
+On 30 November 2026, the submission check repeated the clean installation, two seed runs and all 11 API tests. Chrome decoded the seven listing photos and loaded the public diary photo from local assets. Sign-in as AN MEIHUI succeeded. All nine pages opened at 1280 px and 360 px with no page script errors or horizontal overflow. The existing local database also passed the photo and diary checks.

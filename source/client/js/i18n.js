@@ -1,7 +1,7 @@
-/* i18n.js：无需框架的英文 / 繁體中文切换。
- * 字典独立放在 translations.js；保留原始英文，切换时不刷新、不重建表单。
- * 只转换界面文字及提示属性，不修改输入值、选项值、ID、URL 或本地业务资料。
- * MutationObserver 让动态卡片、弹窗和提示也采用当前语言。 */
+/* Switch between English and Traditional Chinese.
+ * Retain original labels when switching languages.
+ * Translate display text and preserve form values and URLs.
+ * Observe dynamic cards, dialogs and notifications. */
 window.MeowI18n = (() => {
   const KEY = "meowhome-language";
   const dictionary = window.MeowTranslations;
@@ -65,7 +65,7 @@ window.MeowI18n = (() => {
     ];
     for (const [pattern, replace] of rules)
       if (pattern.test(value)) return value.replace(pattern, replace);
-    // 组合资料仍保留原始英文值，只把可见标签分段翻译。
+    // Translate compound labels one part at a time.
     for (const separator of [" | ", " · ", " → "])
       if (value.includes(separator))
         return value.split(separator).map(t).join(separator);
@@ -100,7 +100,7 @@ window.MeowI18n = (() => {
   function apply() {
     queued = false;
     observer?.disconnect();
-    // 没有显式 value 的 option 先固定英文数据值，翻译标签不会破坏筛选或表单。
+    // Keep option values stable while translating their labels.
     document.querySelectorAll("option:not([value])").forEach((option) => {
       option.value = normalize(option.textContent);
     });

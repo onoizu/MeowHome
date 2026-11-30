@@ -1,4 +1,4 @@
-/* pages.css：其他页面专用样式；首页和领养广场分别使用 home.css、discover.css。 */
+/* Styles for detail pages, forms and the dashboard. */
 .reset-link {
   background: none;
   border: 0;
@@ -7,7 +7,7 @@
   text-decoration: underline;
   padding: 0;
 }
-/* 猫咪详情 */
+/* Cat profile */
 .detail-layout {
   display: grid;
   grid-template-columns: 1.06fr 1fr;
@@ -174,7 +174,7 @@
 .adoption-steps li {
   padding: 4px 0;
 }
-/* 问卷与发布表单 */
+/* Matching and listing forms */
 .narrow {
   width: min(760px, calc(100% - 40px));
   margin-inline: auto;
@@ -421,7 +421,7 @@ progress::-webkit-progress-value {
   font-size: 14px;
   color: var(--muted);
 }
-/* 指南与文章 */
+/* Care guides and articles */
 .guides-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(238px, 270px);
@@ -653,7 +653,7 @@ progress::-webkit-progress-value {
 .article-content ul {
   padding-left: 19px;
 }
-/* 日记 */
+/* Adoption diaries */
 .diary-heading {
   display: flex;
   flex-wrap: wrap;
@@ -723,7 +723,7 @@ progress::-webkit-progress-value {
   border-radius: 10px;
   margin-bottom: 22px;
 }
-/* 个人中心侧栏与各标签页 */
+/* Dashboard sidebar and tabs */
 .dashboard-layout {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
@@ -921,7 +921,7 @@ progress::-webkit-progress-value {
   font-size: 12px;
   margin-bottom: 22px;
 }
-/* 登录 */
+/* Sign-in form */
 .auth-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1226,7 +1226,7 @@ progress::-webkit-progress-value {
 .story-full-image + p + p {
   white-space: pre-line;
 }
-/* 上传控件保持可访问，避免公共 input 宽度规则导致手机页面溢出。 */
+/* Prevent upload controls from overflowing on narrow screens. */
 .field .upload-area input[type="file"] {
   position: absolute;
   left: 0;
@@ -1238,7 +1238,7 @@ progress::-webkit-progress-value {
   border: 0;
   opacity: 0;
 }
-/* Grid 子项允许缩小；个人中心横向标签只在自身滚动，不撑开整页。 */
+/* Allow grid items to shrink and dashboard tabs to scroll. */
 .dashboard-layout > *,
 .dashboard-content,
 .record-card > div,
@@ -1252,7 +1252,7 @@ progress::-webkit-progress-value {
 .application-entry p {
   overflow-wrap: anywhere;
 }
-/* 问卷横幅与登录大图同样保留脸部，而不是裁切到身体。 */
+/* Keep the face in view when cropping banner photos. */
 .quiz-intro-art {
   object-position: center 18%;
 }
@@ -1260,7 +1260,7 @@ progress::-webkit-progress-value {
   object-position: center 25%;
 }
 
-/* 去除页首介绍后，内容直接从问卷或个人主页工作区开始。 */
+/* Spacing for the matching quiz and profile pages. */
 .match-page #quiz-shell {
   padding-top: 28px;
 }

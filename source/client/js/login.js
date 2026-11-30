@@ -1,4 +1,4 @@
-/* login.js：注册和密码登录，成功后由服务器设置 Session cookie。 */
+/* Register or sign in using a server-issued session cookie. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   let register = false;

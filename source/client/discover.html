@@ -10,12 +10,12 @@
     <meta name="theme-color" content="#3d6755" />
     <title>Find a cat | MeowHome</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <!-- 样式与结构分离：base 是全站组件，pages 是页面专用布局。 -->
+    <!-- Shared and page-specific styles -->
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/pages.css" />
-    <!-- 领养广场独立样式：左侧固定筛选，右侧结果网格。 -->
+    <!-- Discovery layout -->
     <link rel="stylesheet" href="css/discover.css" />
-    <!-- defer 保证 HTML 解析后按顺序执行，不使用框架或构建工具。 -->
+    <!-- Load page scripts after parsing the document -->
     <script src="js/data.js" defer></script>
     <script src="js/store.js" defer></script>
     <script src="js/translations.js" defer></script>
@@ -24,9 +24,9 @@
     <script src="js/discover.js" defer></script>
   </head>
   <body>
-    <!-- 本文件职责：领养广场：搜索、组合筛选、排序与分页；数据由 discover.js 渲染。 -->
+    <!-- Search and filter available cats -->
     <a class="skip-link" href="#main">Skip to content</a>
-    <!-- 公共导航：每个 HTML 保留相同结构，可直接学习和编辑。 -->
+    <!-- Main navigation -->
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="index.html" aria-label="MeowHome home"
@@ -112,7 +112,7 @@
     </header>
     <main id="main" class="container" aria-label="Find a cat">
       <div class="discover-layout">
-        <!-- 桌面端左侧 sticky 筛选栏；窄屏通过按钮展开，避免挤压结果。 -->
+        <!-- Responsive filter panel -->
         <button
           class="filter-toggle"
           id="filter-toggle"
@@ -213,7 +213,7 @@
         </section>
       </div>
     </main>
-    <!-- 公共页脚：品牌、页面入口与版权信息。 -->
+    <!-- Site footer -->
     <footer class="site-footer">
       <div class="container">
         <div class="footer-top">

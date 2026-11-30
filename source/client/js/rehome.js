@@ -1,4 +1,4 @@
-/* rehome.js：三步发布/编辑表单、逐步验证、图片压缩预览与服务器保存。 */
+/* Validate, preview and save a listing in three steps. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   const U = MeowUI,
@@ -136,7 +136,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     step = Math.max(0, step - 1);
     render();
   });
-  // 不让浏览器在提交时聚焦已隐藏的步骤，由每步验证来处理。
+  // Validate the visible step before moving focus.
   form.noValidate = true;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

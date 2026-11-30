@@ -1,4 +1,4 @@
-/* dashboard.js：我的申请、发布、收藏、日记和个人资料。修改通过 store.js 调用 API。 */
+/* Manage applications, listings, favourites, diaries and profile details. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   const U = MeowUI,
@@ -165,10 +165,46 @@ document.addEventListener("DOMContentLoaded", async () => {
       `<div class="cat-grid">${cats.map((c) => U.catCard(c, "", true)).join("") || U.empty("No saved cats", "Tap the heart on a cat profile to find them here later.")}</div>`;
   }
   function renderDiaries() {
-    const stories = MeowStore.stories().filter((s) => s.userId === user.id);
-    content.innerHTML =
-      toolbar("My adoption diaries") +
-      `<div class="button-row"><button class="btn btn-small" type="button" data-new-diary ${adopted().length ? "" : "disabled"}>${U.icon("plus")}Add diary</button><a class="text-link" href="stories.html">Read adoption diaries ↗</a></div><p class="source-note">${adopted().length ? "Public entries appear on the adoption diaries page. Private entries are visible only in your profile." : "Diary writing is available after the rehomer confirms the handover."}</p><div class="story-grid">${stories.map((s) => `<article class="story-card"><img src="${U.safeImage(s.image)}" alt="${esc(s.title)}"><div class="story-body"><span class="pill ${s.public ? "" : "warm"}">${s.public ? "Public diary" : "Private diary"}</span><h3>${esc(s.title)}</h3><p>${esc(s.text.slice(0, 150))}${s.text.length > 150 ? "…" : ""}</p><span class="story-meta">${esc(s.created.slice(0, 10))}</span><div class="button-row"><button class="btn btn-outline btn-small" type="button" data-edit-story="${esc(s.id)}">Edit entry</button><button class="btn btn-danger btn-small" type="button" data-delete-story="${esc(s.id)}">Delete</button></div></div></article>`).join("") || U.empty("No diary entries", "", "stories.html", "Read adoption diaries")}</div>`;
+    const canWriteDiary = adopted().length > 0;
+    const diaryNote = canWriteDiary
+      ? "Public entries appear on the adoption diaries page. Private entries are visible only in your profile."
+      : "Diary writing is available after the rehomer confirms the handover.";
+    const cards = MeowStore.stories()
+      .filter((story) => story.userId === user.id)
+      .map(diaryCard)
+      .join("");
+    const entries = cards || U.empty(
+      "No diary entries",
+      "",
+      "stories.html",
+      "Read adoption diaries",
+    );
+
+    content.innerHTML = toolbar("My adoption diaries") + `
+      <div class="button-row">
+        <button class="btn btn-small" type="button" data-new-diary ${canWriteDiary ? "" : "disabled"}>${U.icon("plus")}Add diary</button>
+        <a class="text-link" href="stories.html">Read adoption diaries ↗</a>
+      </div>
+      <p class="source-note">${diaryNote}</p>
+      <div class="story-grid">${entries}</div>`;
+  }
+
+  function diaryCard(story) {
+    const visibility = story.public ? "Public diary" : "Private diary";
+    return `
+      <article class="story-card">
+        <img src="${U.safeImage(story.image)}" alt="${esc(story.title)}">
+        <div class="story-body">
+          <span class="pill ${story.public ? "" : "warm"}">${visibility}</span>
+          <h3>${esc(story.title)}</h3>
+          <p>${esc(story.text.slice(0, 150))}${story.text.length > 150 ? "…" : ""}</p>
+          <span class="story-meta">${esc(story.created.slice(0, 10))}</span>
+          <div class="button-row">
+            <button class="btn btn-outline btn-small" type="button" data-edit-story="${esc(story.id)}">Edit entry</button>
+            <button class="btn btn-danger btn-small" type="button" data-delete-story="${esc(story.id)}">Delete entry</button>
+          </div>
+        </div>
+      </article>`;
   }
   function renderProfile() {
     content.innerHTML =
@@ -327,41 +363,36 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("saved-count").textContent =
       MeowStore.favourites().length;
   });
+  async function updateApplicationStatus(button) {
+    const nextStatus = button.dataset.appAction;
+    const confirmationText = {
+      completed:
+        "Confirm the cat has actually been handed over? Other pending applications will be closed.",
+      accepted:
+        "Accept this application and pause new applications for this cat?",
+      withdrawn: "Withdraw this application?",
+    };
+    const message = confirmationText[nextStatus];
+    if (message && !MeowI18n.confirm(message)) return;
+
+    button.disabled = true;
+    const saved = await MeowStore.updateApplication(button.dataset.app, nextStatus);
+    if (!saved) {
+      U.toast(MeowStore.error());
+      button.disabled = false;
+      return;
+    }
+
+    if (nextStatus === "completed") U.toast("Handover confirmed.");
+    else U.toast("Application updated.");
+    render();
+  }
+
   content.addEventListener("click", async (e) => {
     const action = e.target.closest("[data-app-action]");
     if (action) {
-      const target = action.dataset.appAction;
-      if (
-        target === "completed" &&
-        !MeowI18n.confirm(
-          "Confirm the cat has actually been handed over? Other pending applications will be closed.",
-        )
-      )
-        return;
-      if (
-        target === "accepted" &&
-        !MeowI18n.confirm(
-          "Accept this application and pause new applications for this cat?",
-        )
-      )
-        return;
-      if (
-        target === "withdrawn" &&
-        !MeowI18n.confirm("Withdraw this application?")
-      )
-        return;
-      action.disabled = true;
-      if (await MeowStore.updateApplication(action.dataset.app, target)) {
-        U.toast(
-          target === "completed"
-            ? "Handover confirmed."
-            : "Application updated.",
-        );
-        render();
-      } else {
-        U.toast(MeowStore.error());
-        action.disabled = false;
-      }
+      await updateApplicationStatus(action);
+      return;
     }
     if (e.target.closest("[data-new-diary]")) openDiary();
     const edit = e.target.closest("[data-edit-story]");

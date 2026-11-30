@@ -1,4 +1,4 @@
-// accounts.js：注册、登录、退出、个人资料和有条件删除账号。
+// Registration, sessions, profile updates and account deletion.
 const express = require("express");
 const { createHash, randomUUID } = require("node:crypto");
 const { saveImage, deleteUnusedImage } = require("../images");

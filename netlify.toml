@@ -1,6 +1,6 @@
 [build]
   base = "source"
-  publish = "source/client"
+  publish = "client"
 
 [build.environment]
   NODE_VERSION = "24"

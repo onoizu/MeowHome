@@ -1,6 +1,6 @@
-/* data.js：静态品种选项、准备清单和匹配问卷。业务数据由 API 返回。 */
+/* Breed options, preparation checklist and matching questions. */
 window.MeowData = {
-  // 筛选页与发布页共用品种目录；渐层作为英短的毛色细分。
+  // Discovery and rehoming share breed and coat options.
   breedGroups: [
     {
       label: "Domestic and mixed cats",

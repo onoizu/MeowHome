@@ -1,4 +1,4 @@
-/* match.js：五步单选问卷与可解释的规则匹配；无 AI 或外部服务。 */
+/* Score five preference answers against cat profiles. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   const U = MeowUI,

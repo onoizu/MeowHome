@@ -1,4 +1,4 @@
-// auth.js：密码哈希、数据库 Session 和登录检查。浏览器只保存 HttpOnly cookie。
+// Hash passwords, manage sessions and check sign-in status.
 const crypto = require("node:crypto");
 const { fail } = require("./validation");
 const cookieName = "meowhome_session";

@@ -1,4 +1,4 @@
-// API 集成测试：临时 Postgres 数据库、独立用户和真实 HTTP 请求，不改动日常使用的数据。
+// Test the HTTP API using an isolated PostgreSQL database.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");

@@ -1,5 +1,5 @@
-/* store.js：Fetch API 数据适配层。页面读取内存中的最新服务器结果，修改通过 API 写入 SQLite。
- * ready 等待首次加载；这里不保存账号、申请或日记到 localStorage。 */
+/* Fetch records and send changes to the Express API.
+ * Wait for the initial data load before rendering a page. */
 window.MeowStore = (() => {
   let state = {
     user: null,

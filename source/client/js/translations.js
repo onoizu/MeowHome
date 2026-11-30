@@ -1,4 +1,4 @@
-/* translations.js：英文與繁體中文介面文案；自由輸入的內容不作自動翻譯。 */
+/* English and Traditional Chinese interface strings. */
 window.MeowTranslations = {
   "Please agree to share your application with the rehomer.": "請同意與送養者分享申請資料。",
   Home: "首頁",

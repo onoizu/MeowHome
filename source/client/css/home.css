@@ -1,4 +1,4 @@
-/* home.css：只影响首页。分区、渐入、图片视差和悬停资料。 */
+/* Home page sections, scroll transitions and photo overlays. */
 .home-main {
   background: #fff;
   overflow-x: clip;
@@ -80,7 +80,7 @@
   transform: translateY(-3px);
 }
 .home-button.cat-head-bubble {
-  --bubble-color: var(--green);
+  --bubble-color: var(--home-bubble-fill, var(--green));
   --bubble-ear-width: 30px;
   --bubble-ear-height: 29px;
   --bubble-ear-inset: 18px;
@@ -90,7 +90,7 @@
 }
 .home-button.cat-head-bubble:hover,
 .home-button.cat-head-bubble:focus-visible {
-  --bubble-color: var(--green-dark);
+  --bubble-color: var(--home-bubble-active-fill, var(--green-dark));
 }
 .home-button.cat-head-bubble::before,
 .home-button.cat-head-bubble::after {
@@ -188,7 +188,7 @@
 .home-photo-grid > .empty-state {
   grid-column: 1/-1;
 }
-/* 默认只显示照片，悬停或聚焦时再显示资料。 */
+/* Reveal cat details on hover or keyboard focus. */
 .home-cat {
   min-width: 0;
   overflow: hidden;
@@ -480,11 +480,9 @@
   overflow: hidden;
 }
 .home-button-light {
-  background: #f1f2e9;
+  --home-bubble-fill: #f1f2e9;
+  --home-bubble-active-fill: white;
   color: #294c3d;
-}
-.home-button-light:hover {
-  background: white;
 }
 .home-rehome .home-secondary-link:hover {
   color: #e2e8d8;
@@ -553,7 +551,7 @@
   align-items: center;
   margin-bottom: 26px;
 }
-/* 渐入只在脚本启用且设备没有要求减少动态时生效。 */
+/* Animate only when scripting and motion preferences allow it. */
 .home-motion [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 32px, 0);
@@ -853,7 +851,7 @@ html[lang="zh-Hant"] .home-process-copy h2 {
   }
 }
 
-/* 首页导航下拉也使用轻量的向下展开过渡。 */
+/* Animate the home navigation menu. */
 .home-page .nav-dropdown-panel:not([hidden]) {
   animation: home-menu-open 0.22s ease-out;
 }

@@ -1,4 +1,4 @@
-// validation.js：所有 API 输入在服务器重新检查，不依赖浏览器的 required 属性。
+// Validate incoming API fields on the server.
 function fail(message, status = 400) {
   const error = new Error(message);
   error.status = status;

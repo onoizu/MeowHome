@@ -1,4 +1,4 @@
-/* cat.js：读取详情 URL、展示资料与公开日记、校验并向 API 提交申请。 */
+/* Load a cat by URL, display its diaries and submit adoption applications. */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   const U = MeowUI,

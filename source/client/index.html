@@ -10,12 +10,12 @@
     <meta name="theme-color" content="#3d6755" />
     <title>Cat adoption | MeowHome</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <!-- 样式与结构分离：base 是全站组件，pages 是页面专用布局。 -->
+    <!-- Shared and page-specific styles -->
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/pages.css" />
-    <!-- 首页独立样式：大图、纯照片网格和悬停资料。 -->
+    <!-- Home page styles -->
     <link rel="stylesheet" href="css/home.css" />
-    <!-- defer 保证 HTML 解析后按顺序执行，不使用框架或构建工具。 -->
+    <!-- Load page scripts after parsing the document -->
     <script src="js/data.js" defer></script>
     <script src="js/store.js" defer></script>
     <script src="js/translations.js" defer></script>
@@ -24,9 +24,9 @@
     <script src="js/home.js" defer></script>
   </head>
   <body class="home-page">
-    <!-- 本文件职责：首页分区、页内导航和功能入口；动态交互见 home.js。 -->
+    <!-- Home page -->
     <a class="skip-link" href="#main">Skip to content</a>
-    <!-- 公共导航：每个 HTML 保留相同结构，可直接学习和编辑。 -->
+    <!-- Main navigation -->
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="index.html" aria-label="MeowHome home">
@@ -110,7 +110,7 @@
       </div>
     </header>
     <main id="main" class="home-main">
-      <!-- 大图开场。原生滚动，不接管鼠标滚轮或触屏手势。 -->
+      <!-- Hero section -->
       <section class="home-hero" aria-labelledby="home-title">
         <img
           class="home-parallax-image"
@@ -337,7 +337,9 @@
               dashboard.
             </p>
             <div class="home-actions">
-              <a class="home-button home-button-light" href="rehome.html"
+              <a
+                class="home-button home-button-light cat-head-bubble"
+                href="rehome.html"
                 >Create a listing</a
               ><a class="home-secondary-link" href="dashboard.html?tab=listings"
                 >My listings</a
@@ -387,7 +389,7 @@
         </div>
       </section>
     </main>
-    <!-- 公共页脚：品牌、页面入口与版权信息。 -->
+    <!-- Site footer -->
     <footer class="site-footer home-footer">
       <div class="container">
         <div class="home-footer-top">
