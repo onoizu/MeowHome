@@ -1,11 +1,10 @@
 # MeowHome
 
-MeowHome connects cat owners and prospective adopters. One account can publish a cat, apply for another user's cat, track applications and keep an adoption diary.
-The interface supports English and Traditional Chinese.
+MeowHome connects people looking to adopt a cat with owners looking to rehome one. Anyone can browse available cats. With one account, a user can publish a listing, apply to adopt another user's cat, and follow both activities from a personal dashboard. The interface supports English and Traditional Chinese.
 
 ## Run locally
 
-Install Node.js 22.13 or later and npm. From the project root, run:
+Install **Node.js 22.13 or later** and npm. From the project root, run these commands:
 
 ```sh
 cd source
@@ -14,58 +13,49 @@ npm run db:seed
 npm start
 ```
 
+Open [MeowHome on localhost](http://127.0.0.1:3000/). The seed command creates the schema and adds two test accounts, seven available cats and a completed adoption with one public diary to an empty database. It preserves existing data when accounts are already present. To initialise a fresh database with no sample records, run `npm run db:init` in place of `npm run db:seed`.
 
-Open [MeowHome on localhost](http://127.0.0.1:3000/). The server serves both the pages and the API. For development, `npm run dev` restarts the server when server files change.
+### Environment variables
 
-On an empty database, `db:seed` creates the tables and loads two accounts, seven available cats and one completed adoption with a public diary. If accounts already exist, the command preserves them and skips the sample records. To start with an empty site, use `npm run db:init` instead of `db:seed`.
+The defaults work for local use. To override them, copy [`source/.env.example`](source/.env.example) to `source/.env` and edit the values. Relative paths are resolved from `source/`.
 
-## Test accounts
+- `HOST` and `PORT` default to `127.0.0.1` and `3000`.
+- `DATABASE_FILE` defaults to `database/meowhome.sqlite`. SQLite stores accounts, listings, applications, diaries and image references.
+- `UPLOAD_DIRECTORY` defaults to `database/uploads` and stores uploaded photographs and avatars.
+- `PUBLIC_ORIGIN` is optional. Set it to the site's HTTPS origin when serving the local build through a reverse proxy.
 
-| Account | Email | Password |
-| --- | --- | --- |
-| Alex, owner of the listed cats | rehomer@example.test | MeowHome2026! |
-| Sam, adopter of Honey | adopter@example.test | MeowHome2026! |
+### Try the adoption workflow
 
-These credentials are for a local demonstration database. Use separate browser sessions for Alex and Sam, such as a regular window and a private window.
+Use a regular browser window and a private window to keep the two sessions separate. Both seeded accounts use the password `MeowHome2026!`.
 
+- **Sam (adopter)** uses `adopter@example.test`.
+- **Alex (rehomer)** uses `rehomer@example.test`.
 
-## Try an adoption
+1. Sign in as Sam, open **Find a cat**, select **Mochi** and submit an adoption application. Sam can edit or withdraw it under **My applications**.
+2. Sign in as Alex, open **My listings** and accept Sam's application for Mochi. This reserves Mochi and removes her from the available listings.
+3. As Alex, select **Confirm handover**. Mochi becomes adopted, Sam's application is completed, and any other open applications for Mochi close in the same transaction.
+4. As Sam, open **My diaries** and write an entry for Mochi. Private entries stay in Sam's dashboard. Public entries appear under **Adoption diaries**.
+5. To try publishing a listing, choose **Rehome a cat**, enter the cat's details and upload a JPG, PNG or WebP photo. You can use a photo from [the sample assets](source/client/assets/sample-cats/).
 
-1. As Sam, open **Find a cat**, filter the listings and open Mochi. Submit an application and confirm permission to share it with the rehomer. Sam can edit or withdraw it under **My applications**.
-2. As Alex, open **My listings**, review Mochi's applications and accept Sam's request. Refresh discovery in Sam's window. Mochi is now reserved and disappears from discovery.
-3. As Alex, confirm the handover. Mochi becomes adopted, Sam's application is completed and other outstanding requests for Mochi close in the same transaction.
-4. As Sam, open **My diaries** and write about Mochi. A private entry appears in Sam's dashboard. Making it public adds it to **Adoption diaries**. Honey's existing entry provides a completed example.
-5. To try publishing, choose **Rehome a cat**, enter the cat's details and upload a JPG, PNG or WebP image. Sample photographs are included in `source/client/assets/sample-cats/`. Refresh the site or restart the server to check that the listing remains available.
+## Implementation
 
-Users can also register, change their nickname, upload or reset their avatar, change their password, save favourites, take a five-question matching quiz and track their care preparation checklist.
+The browser uses HTML, CSS and JavaScript and sends JSON requests to the Node.js and Express API. The API validates input, checks session and ownership permissions, and reads or writes records in the database.
 
+- [`source/client/`](source/client/) contains the pages, styles, scripts and assets for discovery, adoption, rehoming, the dashboard, matching and care guides.
+- [`source/server/`](source/server/) contains authentication, image handling and the routes for accounts, listings, applications and diaries.
+- [`source/database/`](source/database/) contains the SQLite schema and seed data.
+- [`source/tests/`](source/tests/) contains the integration tests.
 
-## Code and storage
+## Deployment
 
-| Location | Responsibility |
-| --- | --- |
-| `source/client/` | Nine HTML pages, CSS, JavaScript and static assets. Page scripts use `js/store.js` for API calls. |
-| `source/server/` | Express app, session authentication, input validation and routes for each feature. |
-| `source/database/schema.sql` | SQLite tables, foreign keys and unique indexes. |
-| `source/database/seed.sql` | Sample records loaded by the optional seed command. |
-| `source/tests/api.test.js` | HTTP integration tests using a temporary database and upload directory. |
+The [live MeowHome site](https://meowhome-comp3421.netlify.app/) runs Express on Netlify Server. Netlify Database (Postgres) stores account and adoption records, and Netlify Blobs stores uploaded photos. To try the live site, register there. Online accounts and uploads persist across deployments. The public site and the local SQLite installation each have their own data. Deployment source and setup are in the [`netlify-deploy` branch](https://github.com/onoizu/MeowHome/tree/netlify-deploy).
 
-The four core tables are `users`, `cats`, `applications` and `diaries`. SQLite stores form data and image paths. Uploaded image files live in the uploads directory. The server checks ownership before updating records. Photos uploaded exclusively for private diaries are accessible only to their authors. A listing photo reused in a diary also remains visible on its original listing.
+## Operational limits
 
-Local defaults are listed below. To override them, copy `source/.env.example` to `source/.env`. Relative paths are resolved from `source/`.
-
-| Variable | Default | Purpose |
-| --- | --- | --- | 
-| HOST | 127.0.0.1 | Listening address |
-| PORT | 3000 | HTTP port |
-| DATABASE_FILE | database/meowhome.sqlite | SQLite database file |
-| UPLOAD_DIRECTORY | database/uploads | Uploaded cat photos, avatars and diary images |
-| PUBLIC_ORIGIN | unset | External origin when using an HTTPS reverse proxy, e.g. `https://meowhome.example.org` |
-
-A new checkout creates its own database. To move an existing installation, stop the server and copy the database directory, including uploads. Keep the database and images on persistent storage. MeowHome runs as a single server instance. Updates from another session appear on refresh. Users arrange handover using the contact details in the application workflow.
+The open adoption feed checks for changes every 10 seconds while visible and when you return to its tab. Other open views can be refreshed to see changes from another session. Users arrange the handover directly using the contact information in the application. Live availability follows the Netlify Free plan's usage limits.
 
 ## Tests and references
 
-From `source/`, run `npm test`. Tests cover registration, listing CRUD, search and pagination, consent and optional fields, duplicate applications, competing acceptances, handover, diary visibility and image access, avatars, password changes, favourites, checklists and persistence across server restarts.
+Run `npm test` from `source/`. The tests use a temporary database and cover registration, uploads, application permissions, simultaneous acceptance attempts, handover, diary visibility and data persistence after a server restart.
 
 [API reference](docs/api.md) · [Test cases](docs/testing.md) · [Photo and asset credits](ASSETS.md)
