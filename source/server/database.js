@@ -1,39 +1,59 @@
-// database.js：打开 SQLite、建表和事务。业务查询放在各 routes 文件中。
+const { Pool } = require("pg");
 
-const { DatabaseSync } = require("node:sqlite");
-const fs = require("node:fs");
-const path = require("node:path");
-
-
-
-function openDatabase(filename) {
-  fs.mkdirSync(path.dirname(filename), { recursive: true });
-  const db = new DatabaseSync(filename);
-  db.exec(
-    "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;",
+// Postgres folds unquoted column names to lowercase. The browser uses camelCase.
+const fields = [
+  "ownerId", "adopterId", "userId", "catId", "ownerName", "ownerAvatar",
+  "catStatus", "rehomerEmail", "passwordHash", "tokenHash", "resetAt", "otherPets",
+];
+const camelCase = new Map(fields.map((name) => [name.toLowerCase(), name]));
+function formatRow(row) {
+  return Object.fromEntries(
+    Object.entries(row).map(([key, value]) => [camelCase.get(key) || key, value]),
   );
-  db.exec(
-    fs.readFileSync(path.join(__dirname, "../database/schema.sql"), "utf8"),
-  );
-  transaction(db, () => {
-    const columns = db.prepare("PRAGMA table_info(users)").all();
-    if (!columns.some((column) => column.name === "avatar"))
-      db.exec("ALTER TABLE users ADD COLUMN avatar TEXT");
-  });
-  return db;
 }
 
-
-
-function transaction(db, work) {
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    const result = work();
-    db.exec("COMMIT");
-    return result;
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
-  }
+function queries(connection) {
+  return {
+    prepare(sql) {
+      let index = 0;
+      const statement = sql.replace(/\?/g, () => "$" + ++index);
+      const run = (...values) => connection.query(statement, values);
+      return {
+        async get(...values) {
+          const { rows } = await run(...values);
+          return rows[0] && formatRow(rows[0]);
+        },
+        async all(...values) {
+          const { rows } = await run(...values);
+          return rows.map(formatRow);
+        },
+        run,
+      };
+    },
+  };
 }
-module.exports = { openDatabase, transaction };
+
+function openDatabase(connectionString) {
+  const pool = new Pool({ connectionString, max: 3, connectionTimeoutMillis: 4000 });
+  pool.on("error", (error) => console.error("Idle database connection failed:", error.code));
+  return {
+    ...queries(pool),
+    async transaction(work) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const value = await work(queries(client));
+        await client.query("COMMIT");
+        return value;
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
+    close: () => pool.end(),
+  };
+}
+
+module.exports = { openDatabase };

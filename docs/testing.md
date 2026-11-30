@@ -1,6 +1,6 @@
 # MeowHome 测试结果
 
-2026-11-28 在 Node.js 25.5.0、SQLite 和 Chrome 上验证。自动测试使用临时数据库和独立的上传目录。在 `source/` 运行 `npm test`，10 组子测试全部通过（Node 连同外层流程共计 11 项）。
+Run `npm test` from `source/` with Node.js 24 or later. The 11 checks use a disposable Postgres database and an in-memory image store.
 
 | 测试操作 | 预期结果 | 实测 |
 | --- | --- | --- |

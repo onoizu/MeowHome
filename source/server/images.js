@@ -1,9 +1,7 @@
-// images.js：把前端压缩后的照片保存为文件；数据库只存图片路径。
-const fs = require("node:fs");
-const path = require("node:path");
+// Validate and store uploads in Netlify Blobs. Postgres keeps their paths.
 const { randomUUID } = require("node:crypto");
 const { fail } = require("./validation");
-function saveImage(value, uploads, allowedPaths = []) {
+async function saveImage(value, uploads, allowedPaths = []) {
   if (typeof value !== "string") fail("Please add a photograph.");
   // 编辑时只能沿用当前记录的照片，不接受任意路径。
   if (allowedPaths.includes(value)) return value;
@@ -25,7 +23,7 @@ function saveImage(value, uploads, allowedPaths = []) {
           data.subarray(8, 12).toString() === "WEBP";
   if (!valid) fail("The image contents do not match its file type.");
   const filename = randomUUID() + (type === "jpeg" ? ".jpg" : "." + type);
-  fs.writeFileSync(path.join(uploads, filename), data, { flag: "wx" });
+  await uploads.set(filename, new Blob([data], { type: "image/" + type }));
   return "/uploads/" + filename;
 }
 async function deleteUnusedImage(db, image, uploads) {
@@ -34,18 +32,34 @@ async function deleteUnusedImage(db, image, uploads) {
       image,
     );
   if (!match) return;
-  const referenced = db
-    .prepare(
-      "SELECT 1 FROM cats WHERE image=? UNION ALL SELECT 1 FROM diaries WHERE image=? UNION ALL SELECT 1 FROM users WHERE avatar=? LIMIT 1",
-    )
-    .get(image, image, image);
-  if (referenced) return;
-  const filename = path.join(uploads, match[1]);
+  // This also runs after successful updates. A storage cleanup failure must
+  // not report the already committed database write as a failed submission.
   try {
-    await fs.promises.unlink(filename);
+    const referenced = await db
+      .prepare(
+        "SELECT 1 FROM cats WHERE image=? UNION ALL SELECT 1 FROM diaries WHERE image=? UNION ALL SELECT 1 FROM users WHERE avatar=? LIMIT 1",
+      )
+      .get(image, image, image);
+    if (!referenced) await uploads.delete(match[1]);
   } catch (error) {
-    if (error.code === "ENOENT") return;
-    console.error(`Could not remove unused uploaded image ${filename}:`, error);
+    console.error("Could not remove unused uploaded image:", error.code || error.name);
   }
 }
-module.exports = { saveImage, deleteUnusedImage };
+// If a write fails, remove the new blob after the database rolls back.
+async function writeWithImage(db, uploads, write) {
+  let createdImage;
+  try {
+    return await db.transaction((transaction) =>
+      write(transaction, async (value, existing = []) => {
+        const image = await saveImage(value, uploads, existing);
+        if (!existing.includes(image)) createdImage = image;
+        return image;
+      }),
+    );
+  } catch (error) {
+    await deleteUnusedImage(db, createdImage, uploads);
+    throw error;
+  }
+}
+
+module.exports = { saveImage, deleteUnusedImage, writeWithImage };

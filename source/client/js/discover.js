@@ -1,14 +1,21 @@
-/* discover.js：组合筛选、搜索防抖、排序、分页、URL 参数与浏览器前进后退。 */
+/* discover.js：组合筛选、搜索防抖、排序、分页和可见页面的自动刷新。 */
 document.addEventListener("DOMContentLoaded", async () => {
   if (!(await MeowStore.ready)) return;
   const form = document.getElementById("filter-form"),
     search = document.getElementById("cat-search"),
     sort = document.getElementById("sort");
   const keys = ["breed", "age", "gender", "location"];
-  let page = 1,
-    timer,
-    requestId = 0;
+  const resultsGrid = document.getElementById("cat-results");
+  const resultCount = document.getElementById("result-count");
+  const activeFilters = document.getElementById("active-filters");
+  const pagination = document.getElementById("pagination");
+  let page = 1;
+  let searchTimer = null;
+  let requestId = 0;
+  let fetching = false;
+  let shown = null;
   const size = 6;
+  const refreshInterval = 10000;
   // 手机端收起筛选；桌面始终显示左侧栏，CSS sticky 保持滚动位置。
   const panel = document.getElementById("filter-panel");
   const filterToggle = document.getElementById("filter-toggle");
@@ -54,8 +61,30 @@ document.addEventListener("DOMContentLoaded", async () => {
       `discover.html${query ? "?" + query : ""}`,
     );
   }
-  async function render() {
+  function replaceContent(container, html, preserveFocus) {
+    const active = document.activeElement;
+    const restoreFocus = preserveFocus && container.contains(active);
+    const matchingControls = () =>
+      [...container.querySelectorAll("a, button")].filter((control) =>
+        ["href", "data-save", "data-page", "data-clear"].every(
+          (key) => control.getAttribute(key) === active.getAttribute(key),
+        ),
+      );
+    const index = restoreFocus ? matchingControls().indexOf(active) : -1;
+    container.innerHTML = html;
+    if (restoreFocus) {
+      const replacement = matchingControls()[index];
+      (replacement && !replacement.disabled ? replacement : resultCount).focus({
+        preventScroll: true,
+      });
+    }
+  }
+  function savingFavourite() {
+    return !!resultsGrid.querySelector("[data-save]:disabled");
+  }
+  async function render(automatic = false) {
     const id = ++requestId;
+    fetching = true;
     const filter = Object.fromEntries(new FormData(form));
     const rawQuery = search.value.trim();
     const query =
@@ -71,55 +100,88 @@ document.addEventListener("DOMContentLoaded", async () => {
     keys.forEach((key) => {
       if (filter[key]) params.set(key, filter[key]);
     });
-    if (filter.age) params.set("age", filter.age);
     if (query) params.set("q", query);
     let result;
     try {
       result = await MeowStore.searchCats(params);
     } catch (error) {
-      if (id === requestId) MeowUI.toast(error.message);
+      if (!automatic && id === requestId) MeowUI.toast(error.message);
       return false;
+    } finally {
+      if (id === requestId) fetching = false;
     }
     if (id !== requestId) return false;
+    if (
+      automatic &&
+      (document.hidden || searchTimer !== null || savingFavourite())
+    )
+      return false;
     const cats = result.items,
       pages = result.pages;
+    MeowStore.setSearchResults(cats);
     if (page !== result.page) {
       page = result.page;
       updateURL(true);
     }
-    document.getElementById("result-count").textContent =
-      `${result.total} cats found`;
-    document.getElementById("cat-results").innerHTML =
-      cats.map((c) => MeowUI.catCard(c)).join("") ||
-      MeowUI.empty(
-        "No matching cats",
-        "Try another combination or clear the filters.",
-        "discover.html",
-        "Clear filters",
+    const snapshot = {
+      cats: JSON.stringify(cats),
+      filters: JSON.stringify(keys.map((key) => filter[key])),
+      total: result.total,
+      page,
+      pages,
+    };
+    if (snapshot.total !== shown?.total)
+      resultCount.textContent = `${snapshot.total} cats found`;
+    if (snapshot.cats !== shown?.cats) {
+      replaceContent(
+        resultsGrid,
+        cats.map((cat) => MeowUI.catCard(cat)).join("") ||
+          MeowUI.empty(
+            "No matching cats",
+            "Try another combination or clear the filters.",
+            "discover.html",
+            "Clear filters",
+          ),
+        automatic,
       );
-    document.getElementById("active-filters").innerHTML = keys
-      .filter((k) => filter[k])
-      .map(
-        (k) =>
-          `<button class="filter-chip" data-clear="${k}" type="button">${MeowUI.escapeHTML(form.elements[k].selectedOptions[0].textContent)}<span aria-hidden="true">×</span><span class="sr-only">Remove filter</span></button>`,
-      )
-      .join("");
+    }
+    if (snapshot.filters !== shown?.filters) {
+      const chips = keys
+        .filter((key) => filter[key])
+        .map(
+          (key) =>
+            `<button class="filter-chip" data-clear="${key}" type="button">${MeowUI.escapeHTML(form.elements[key].selectedOptions[0].textContent)}<span aria-hidden="true">×</span><span class="sr-only">Remove filter</span></button>`,
+        )
+        .join("");
+      replaceContent(activeFilters, chips, automatic);
+    }
     // 即使筛选后只有一页，也显示页号；无结果时隐藏分页。
-    const pagination = document.getElementById("pagination");
-    pagination.hidden = !result.total;
-    pagination.innerHTML = result.total
-      ? `<button class="page-step" data-page="${page - 1}" type="button" ${page === 1 ? "disabled" : ""}>Previous</button>` +
-        Array.from(
-          { length: pages },
-          (_, i) =>
-            `<button class="page-number" data-page="${i + 1}" ${page === i + 1 ? 'aria-current="page"' : ""} aria-label="Page ${i + 1}" type="button">${i + 1}</button>`,
-        ).join("") +
-        `<button class="page-step" data-page="${page + 1}" type="button" ${page === pages ? "disabled" : ""}>Next</button><span class="pagination-summary">Page ${page} of ${pages}</span>`
-      : "";
+    if (
+      page !== shown?.page ||
+      pages !== shown?.pages ||
+      Boolean(result.total) !== Boolean(shown?.total)
+    ) {
+      const controls = result.total
+        ? `<button class="page-step" data-page="${page - 1}" type="button" ${page === 1 ? "disabled" : ""}>Previous</button>` +
+          Array.from(
+            { length: pages },
+            (_, i) =>
+              `<button class="page-number" data-page="${i + 1}" ${page === i + 1 ? 'aria-current="page"' : ""} aria-label="Page ${i + 1}" type="button">${i + 1}</button>`,
+          ).join("") +
+          `<button class="page-step" data-page="${page + 1}" type="button" ${page === pages ? "disabled" : ""}>Next</button><span class="pagination-summary">Page ${page} of ${pages}</span>`
+        : "";
+      replaceContent(pagination, controls, automatic);
+      pagination.hidden = !result.total;
+    }
+    shown = snapshot;
     return true;
   }
+  function cancelSearchTimer() {
+    clearTimeout(searchTimer);
+    searchTimer = null;
+  }
   function change() {
-    clearTimeout(timer);
+    cancelSearchTimer();
     page = 1;
     updateURL();
     render();
@@ -128,8 +190,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   sort.addEventListener("change", change);
   form.addEventListener("submit", (e) => e.preventDefault());
   search.addEventListener("input", () => {
-    clearTimeout(timer);
-    timer = setTimeout(change, 250);
+    cancelSearchTimer();
+    searchTimer = setTimeout(change, 250);
   });
   document.getElementById("clear-filters").addEventListener("click", () => {
     form.reset();
@@ -137,24 +199,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     sort.value = "newest";
     change();
   });
-  document.getElementById("active-filters").addEventListener("click", (e) => {
+  activeFilters.addEventListener("click", (e) => {
     const b = e.target.closest("[data-clear]");
     if (b) {
       form.elements[b.dataset.clear].value = "";
       change();
     }
   });
-  document.getElementById("pagination").addEventListener("click", async (e) => {
+  pagination.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-page]");
     if (!b || b.disabled || Number(b.dataset.page) === page) return;
-    clearTimeout(timer);
+    cancelSearchTimer();
     page = Number(b.dataset.page);
     updateURL();
     if (!(await render())) return;
     document
       .querySelector('.page-number[aria-current="page"]')
       ?.focus({ preventScroll: true });
-    document.getElementById("result-count").scrollIntoView({
+    resultCount.scrollIntoView({
       block: "start",
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
@@ -162,9 +224,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
   window.addEventListener("popstate", () => {
+    cancelSearchTimer();
     readURL();
     render();
   });
+  function refreshVisibleResults() {
+    if (
+      !document.hidden &&
+      !fetching &&
+      searchTimer === null &&
+      !savingFavourite()
+    )
+      render(true);
+  }
+  document.addEventListener("visibilitychange", refreshVisibleResults);
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) refreshVisibleResults();
+  });
+  setInterval(refreshVisibleResults, refreshInterval);
   readURL();
   render();
 });

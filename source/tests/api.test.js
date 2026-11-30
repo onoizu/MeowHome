@@ -1,20 +1,32 @@
-// API 集成测试：临时数据库、独立用户和真实 HTTP 请求，不改动日常使用的数据。
+// API 集成测试：临时 Postgres 数据库、独立用户和真实 HTTP 请求，不改动日常使用的数据。
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
 const path = require("node:path");
 const { createApp } = require("../server/app");
+const { openDatabase } = require("../server/database");
 
 test("MeowHome complete adoption flow", async (t) => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "meowhome-api-"));
-  const options = {
-    database: path.join(temp, "test.sqlite"),
-    uploads: path.join(temp, "uploads"),
+  const { NetlifyDB } = await import("@netlify/database-dev");
+  const database = new NetlifyDB();
+  const connectionString = await database.start();
+  t.after(() => database.stop());
+  const migrations = path.join(__dirname, "../netlify/database/migrations");
+  await database.applyMigrations(migrations);
+  const files = new Map();
+  const uploads = {
+    async set(key, blob) {
+      files.set(key, await blob.arrayBuffer());
+    },
+    async get(key) {
+      return files.get(key) ?? null;
+    },
+    async delete(key) {
+      files.delete(key);
+    },
   };
   let app, server, base;
   async function start() {
-    app = createApp(options);
+    app = createApp({ db: openDatabase(connectionString), uploads });
     server = await new Promise((resolve, reject) => {
       const s = app.listen(0, "127.0.0.1", (error) =>
         error ? reject(error) : resolve(s),
@@ -24,7 +36,7 @@ test("MeowHome complete adoption flow", async (t) => {
   }
   async function stop() {
     await new Promise((resolve) => server.close(resolve));
-    app.locals.db.close();
+    await app.locals.db.close();
   }
   function client() {
     let cookie = "";
@@ -58,8 +70,7 @@ test("MeowHome complete adoption flow", async (t) => {
   const updatedPassword = "NewStudyCats2026!";
   const photograph =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWQAAAABJRU5ErkJggg==";
-  const uploadedFile = (image) =>
-    path.join(options.uploads, path.basename(image));
+  const hasUpload = (image) => files.has(path.basename(image));
   const cat = {
     name: "Test Cat",
     breed: "Domestic Shorthair",
@@ -85,10 +96,7 @@ test("MeowHome complete adoption flow", async (t) => {
     reason: "I have prepared a room and can provide daily care.",
   };
   await start();
-  t.after(async () => {
-    await stop();
-    fs.rmSync(temp, { recursive: true, force: true });
-  });
+  t.after(stop);
 
   await t.test("empty database and real registration", async () => {
     assert.deepEqual((await guest("/cats")).data, []);
@@ -144,10 +152,10 @@ test("MeowHome complete adoption flow", async (t) => {
       ).status,
       401,
     );
-    const failureKey = app.locals.db
+    const { key: failureKey } = await app.locals.db
       .prepare("SELECT key FROM login_failures")
-      .get().key;
-    app.locals.db
+      .get();
+    await app.locals.db
       .prepare("UPDATE login_failures SET count=20 WHERE key=?")
       .run(failureKey);
     assert.equal(
@@ -159,7 +167,7 @@ test("MeowHome complete adoption flow", async (t) => {
       ).status,
       429,
     );
-    app.locals.db
+    await app.locals.db
       .prepare("UPDATE login_failures SET resetAt=? WHERE key=?")
       .run(Date.now() - 1, failureKey);
     assert.equal(
@@ -172,19 +180,16 @@ test("MeowHome complete adoption flow", async (t) => {
       200,
     );
     assert.equal(
-      app.locals.db
+      await app.locals.db
         .prepare("SELECT key FROM login_failures WHERE key=?")
         .get(failureKey),
       undefined,
     );
     assert.equal((await owner("/auth/me")).data.id, ownerId);
-    assert.equal(
-      app.locals.db
-        .prepare("SELECT passwordHash FROM users WHERE id=?")
-        .get(ownerId)
-        .passwordHash.includes(password),
-      false,
-    );
+    const { passwordHash } = await app.locals.db
+      .prepare("SELECT passwordHash FROM users WHERE id=?")
+      .get(ownerId);
+    assert.equal(passwordHash.includes(password), false);
   });
   await t.test(
     "publish and edit with upload validation and ownership checks",
@@ -229,8 +234,8 @@ test("MeowHome complete adoption flow", async (t) => {
       const updatedCat = (await guest("/cats/" + catId)).data;
       assert.equal(updatedCat.name, "New Name");
       assert.notEqual(updatedCat.image, stored.image);
-      assert.equal(fs.existsSync(uploadedFile(stored.image)), false);
-      assert.equal(fs.existsSync(uploadedFile(updatedCat.image)), true);
+      assert.equal(hasUpload(stored.image), false);
+      assert.equal(hasUpload(updatedCat.image), true);
       const anotherCat = await owner("/cats", "POST", {
         ...cat,
         name: "Another Cat",
@@ -360,9 +365,9 @@ test("MeowHome complete adoption flow", async (t) => {
       }),
     ]);
     assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
-    let accepted = app.locals.db
+    let { id: accepted } = await app.locals.db
       .prepare("SELECT id FROM applications WHERE status='accepted'")
-      .get().id;
+      .get();
     assert.equal((await guest("/cats/" + catId)).data.status, "reserved");
     assert.equal((await owner("/cats/" + catId, "DELETE", {})).status, 409);
     assert.equal(
@@ -453,7 +458,7 @@ test("MeowHome complete adoption flow", async (t) => {
     assert.equal(a.status, 201);
     storyId = a.data.id;
     const originalDiaryImage = (await adopter("/stories")).data[0].image;
-    assert.equal(fs.existsSync(uploadedFile(originalDiaryImage)), true);
+    assert.equal(hasUpload(originalDiaryImage), true);
     assert.equal((await adopter(originalDiaryImage)).status, 200);
     assert.equal((await owner(originalDiaryImage)).status, 404);
     assert.equal((await guest(originalDiaryImage)).status, 404);
@@ -482,10 +487,10 @@ test("MeowHome complete adoption flow", async (t) => {
     );
     updatedDiaryImage = (await adopter("/stories")).data[0].image;
     assert.notEqual(updatedDiaryImage, originalDiaryImage);
-    assert.equal(fs.existsSync(uploadedFile(originalDiaryImage)), false);
-    assert.equal(fs.existsSync(uploadedFile(updatedDiaryImage)), true);
+    assert.equal(hasUpload(originalDiaryImage), false);
+    assert.equal(hasUpload(updatedDiaryImage), true);
     const catImage = (await guest("/cats/" + catId)).data.image;
-    assert.equal(fs.existsSync(uploadedFile(catImage)), true);
+    assert.equal(hasUpload(catImage), true);
     assert.equal((await guest("/stories")).data.length, 1);
   });
   await t.test("avatar upload, retention and reset", async () => {
@@ -498,7 +503,7 @@ test("MeowHome complete adoption flow", async (t) => {
     assert.equal((await adopter("/profile", "PATCH", profile)).data.avatar, avatar);
     assert.equal((await adopter("/profile", "PATCH", { ...profile, avatar: null })).data.avatar, null);
     assert.equal((await guest(avatar)).status, 404);
-    assert.equal(fs.existsSync(uploadedFile(avatar)), false);
+    assert.equal(hasUpload(avatar), false);
   });
   await t.test(
     "profile CRUD, favourites, checklist and server security",
@@ -631,9 +636,9 @@ test("MeowHome complete adoption flow", async (t) => {
         (await adopter("/stories/" + storyId, "DELETE", {})).status,
         200,
       );
-      assert.equal(fs.existsSync(uploadedFile(updatedDiaryImage)), false);
+      assert.equal(hasUpload(updatedDiaryImage), false);
       const catImage = (await guest("/cats/" + catId)).data.image;
-      assert.equal(fs.existsSync(uploadedFile(catImage)), true);
+      assert.equal(hasUpload(catImage), true);
       assert.deepEqual((await guest("/stories")).data, []);
       assert.equal((await adopter("/auth/logout", "POST", {})).status, 200);
       assert.equal((await adopter("/applications")).status, 401);
@@ -671,9 +676,9 @@ test("MeowHome complete adoption flow", async (t) => {
       );
       assert.equal((await owner("/cats/" + newCat, "DELETE", {})).status, 200);
       assert.equal((await guest("/cats/" + newCat)).status, 404);
-      assert.equal(fs.existsSync(uploadedFile(newCatImage)), false);
+      assert.equal(hasUpload(newCatImage), false);
       assert.deepEqual(
-        app.locals.db.prepare("PRAGMA foreign_key_check").all(),
+        await app.locals.db.prepare("SELECT id FROM applications WHERE catId=?").all(newCat),
         [],
       );
     },

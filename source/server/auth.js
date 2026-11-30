@@ -23,30 +23,30 @@ function readToken(req) {
     .find((s) => s.startsWith(cookieName + "="));
   return part ? part.slice(cookieName.length + 1) : "";
 }
-function createSession(db, req, res, userId) {
+async function createSession(db, req, res, userId) {
   const old = readToken(req);
   if (old)
-    db.prepare("DELETE FROM sessions WHERE tokenHash = ?").run(
+    await db.prepare("DELETE FROM sessions WHERE tokenHash = ?").run(
       sessionHash(old),
     );
-  db.prepare("DELETE FROM sessions WHERE expires < ?").run(Date.now());
+  await db.prepare("DELETE FROM sessions WHERE expires < ?").run(Date.now());
   const token = crypto.randomBytes(32).toString("hex");
-  db.prepare(
+  await db.prepare(
     "INSERT INTO sessions(tokenHash,userId,expires) VALUES(?,?,?)",
   ).run(sessionHash(token), userId, Date.now() + duration);
   res.cookie(cookieName, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: req.secure || !!req.app.locals.publicOrigin?.startsWith("https://"),
+    secure: req.secure || req.app.locals.secureCookies || !!req.app.locals.publicOrigin?.startsWith("https://"),
     maxAge: duration,
     path: "/",
   });
 }
 function loadUser(db) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const token = readToken(req);
     req.user = token
-      ? db
+      ? await db
           .prepare(
             `SELECT u.id,u.name,u.email,u.avatar FROM sessions s JOIN users u ON u.id=s.userId WHERE s.tokenHash=? AND s.expires>?`,
           )

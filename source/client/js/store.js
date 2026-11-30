@@ -73,11 +73,9 @@ window.MeowStore = (() => {
     stories: () => state.stories,
     favourites: () => state.favourites,
     checklist: () => state.checklist,
-    async searchCats(filters) {
-      const query = new URLSearchParams(filters);
-      const result = await request("/cats?" + query.toString());
-      state = { ...state, cats: result.items };
-      return result;
+    searchCats: (filters) => request("/cats?" + new URLSearchParams(filters)),
+    setSearchResults(cats) {
+      state = { ...state, cats };
     },
     async register(name, email, password) {
       await request("/auth/register", "POST", { name, email, password });

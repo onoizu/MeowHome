@@ -1,12 +1,10 @@
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email TEXT NOT NULL UNIQUE,
   passwordHash TEXT NOT NULL,
   avatar TEXT,
-  created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS cats (
@@ -28,7 +26,7 @@ CREATE TABLE IF NOT EXISTS cats (
   requirements TEXT NOT NULL,
   image TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'available' CHECK(status IN ('available','reserved','adopted')),
-  created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CHECK((status = 'adopted' AND adopterId IS NOT NULL) OR (status <> 'adopted' AND adopterId IS NULL)),
   CHECK(adopterId IS NULL OR adopterId <> ownerId)
 );
@@ -44,7 +42,7 @@ CREATE TABLE IF NOT EXISTS applications (
   reason TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN
     ('pending','contacting','accepted','completed','rejected','withdrawn','closed')),
-  created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 -- 重复点击和两个请求同时接受申请时，也由数据库保护唯一性。
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_request ON applications(catId,userId)
@@ -60,18 +58,18 @@ CREATE TABLE IF NOT EXISTS diaries (
   text TEXT NOT NULL,
   image TEXT NOT NULL,
   public INTEGER NOT NULL CHECK(public IN (0,1)),
-  created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  created TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
   tokenHash TEXT PRIMARY KEY,
   userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  expires INTEGER NOT NULL
+  expires BIGINT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS login_failures (
   key TEXT PRIMARY KEY,
   count INTEGER NOT NULL,
-  resetAt INTEGER NOT NULL
+  resetAt BIGINT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS favourites (
   userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

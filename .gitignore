@@ -15,3 +15,6 @@ __pycache__/
 source/database/*.sqlite*
 source/database/uploads/
 /source/client/assets/images/default-avatar.png
+
+# Local Netlify folder
+.netlify

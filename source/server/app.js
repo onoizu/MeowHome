@@ -1,24 +1,13 @@
 // app.js：配置 Express、中间件和路由；不在这里编写业务流程。
 const express = require("express");
 const path = require("node:path");
-const fs = require("node:fs");
-const { openDatabase } = require("./database");
 const { loadUser } = require("./auth");
 const source = path.join(__dirname, "..");
-function createApp(options = {}) {
-  const filename =
-    options.database ||
-    path.resolve(
-      source,
-      process.env.DATABASE_FILE || "database/meowhome.sqlite",
-    );
-  const uploads =
-    options.uploads ||
-    path.resolve(source, process.env.UPLOAD_DIRECTORY || "database/uploads");
-  fs.mkdirSync(uploads, { recursive: true });
-  const db = openDatabase(filename);
+
+function createApp({ db, uploads, requestOrigin, secure = false }) {
   const app = express();
   const publicOrigin = process.env.PUBLIC_ORIGIN ? new URL(process.env.PUBLIC_ORIGIN).origin : null;
+  app.locals.secureCookies = secure;
   app.locals.publicOrigin = publicOrigin;
   app.disable("x-powered-by");
   app.locals.db = db;
@@ -37,7 +26,7 @@ function createApp(options = {}) {
       if (req.get("X-Requested-With") !== "MeowHome")
         return res.status(403).json({ error: "Invalid request source." });
       const origin = req.get("Origin");
-      if (origin && origin !== (publicOrigin || `${req.protocol}://${req.get("host")}`))
+      if (origin && origin !== (publicOrigin || requestOrigin?.() || `${req.protocol}://${req.get("host")}`))
         return res.status(403).json({ error: "Invalid request origin." });
       if (!req.is("application/json"))
         return res.status(415).json({ error: "Please send JSON data." });
@@ -67,29 +56,27 @@ function createApp(options = {}) {
   app.use("/api", (req, res) =>
     res.status(404).json({ error: "API endpoint not found." }),
   );
-  app.get("/uploads/:filename", loadUser(db), (req, res) => {
+  app.get("/uploads/:filename", loadUser(db), async (req, res) => {
     res.set("Cache-Control", "private, no-store");
     const filename = req.params.filename;
     if (!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(filename)) return res.sendStatus(404);
     const image = "/uploads/" + filename;
-    const visible = db.prepare(`
+    const visible = await db.prepare(`
       SELECT 1 FROM cats WHERE image = ?
       UNION ALL SELECT 1 FROM users WHERE avatar = ?
       UNION ALL SELECT 1 FROM diaries WHERE image = ? AND (public = 1 OR userId = ?)
       LIMIT 1
     `).get(image, image, image, req.user?.id || "");
     if (!visible) return res.sendStatus(404);
-    res.sendFile(filename, { root: uploads, cacheControl: false });
+    const data = await uploads.get(filename, { type: "arrayBuffer" });
+    if (data === null) return res.sendStatus(404);
+    res.type(path.extname(filename)).send(Buffer.from(data));
   });
   app.use(express.static(path.join(source, "client")));
   app.use((error, req, res, next) => {
     let status = error.status || 500;
-    if (
-      error.code?.startsWith("SQLITE_CONSTRAINT") ||
-      error.message?.includes("UNIQUE constraint failed")
-    )
-      status = 409;
-    if (status === 500) console.error(error);
+    if (["23503", "23505", "23514"].includes(error.code)) status = 409;
+    if (status === 500) console.error("Request failed:", error.code || error.name);
     res
       .status(status)
       .json({
