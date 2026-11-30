@@ -14,6 +14,7 @@ npm run db:seed
 npm start
 ```
 
+
 Open [MeowHome on localhost](http://127.0.0.1:3000/). The server serves both the pages and the API. For development, `npm run dev` restarts the server when server files change.
 
 On an empty database, `db:seed` creates the tables and loads two accounts, seven available cats and one completed adoption with a public diary. If accounts already exist, the command preserves them and skips the sample records. To start with an empty site, use `npm run db:init` instead of `db:seed`.
