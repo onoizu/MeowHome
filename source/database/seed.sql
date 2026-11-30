@@ -1,6 +1,6 @@
 -- Demonstration records for an empty database. Loaded by npm run db:seed.
 INSERT INTO users (id, name, email, passwordHash) VALUES
-  ('demo-rehomer', 'Alex', 'rehomer@example.test', '6d84e774ec96c7fb3ec71040bd8b2520:0aed73fb1d0924b6501ae181f7da6251de30d4e10853be562d633de5c307acfaba7730d3eeddb5221a21ac62c104638d3ba06985be0841bec720f2283149f1b7'),
+  ('demo-rehomer', '安meihui', 'rehomer@example.test', '6d84e774ec96c7fb3ec71040bd8b2520:0aed73fb1d0924b6501ae181f7da6251de30d4e10853be562d633de5c307acfaba7730d3eeddb5221a21ac62c104638d3ba06985be0841bec720f2283149f1b7'),
   ('demo-adopter', 'Sam', 'adopter@example.test', 'eeca233122addd09741fc770865ace4a:3e22188e350d87e3d880012c63d63719f9dbb30db250f718a2b48d7c4d0dddfd16d16670ef6707d7afa58328ae598b6b0033140dcdfd40793d3d1651ddf9e9df');
 
 INSERT INTO cats (id, ownerId, adopterId, name, breed, months, gender, location, health, personality, energy, care, beginner, otherPets, description, requirements, image, status) VALUES

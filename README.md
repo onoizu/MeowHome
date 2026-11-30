@@ -29,11 +29,11 @@ The defaults work for local use. To override them, copy [`source/.env.example`](
 Use a regular browser window and a private window to keep the two sessions separate. Both seeded accounts use the password `MeowHome2026!`.
 
 - **Sam (adopter)** uses `adopter@example.test`.
-- **Alex (rehomer)** uses `rehomer@example.test`.
+- **安meihui (rehomer)** uses `rehomer@example.test`.
 
 1. Sign in as Sam, open **Find a cat**, select **Mochi** and submit an adoption application. Sam can edit or withdraw it under **My applications**.
-2. Sign in as Alex, open **My listings** and accept Sam's application for Mochi. This reserves Mochi and removes her from the available listings.
-3. As Alex, select **Confirm handover**. Mochi becomes adopted, Sam's application is completed, and any other open applications for Mochi close in the same transaction.
+2. Sign in as 安meihui, open **My listings** and accept Sam's application for Mochi. This reserves Mochi and removes her from the available listings.
+3. As 安meihui, select **Confirm handover**. Mochi becomes adopted, Sam's application is completed, and any other open applications for Mochi close in the same transaction.
 4. As Sam, open **My diaries** and write an entry for Mochi. Private entries stay in Sam's dashboard. Public entries appear under **Adoption diaries**.
 5. To try publishing a listing, choose **Rehome a cat**, enter the cat's details and upload a JPG, PNG or WebP photo. You can use a photo from [the sample assets](source/client/assets/sample-cats/).
 
