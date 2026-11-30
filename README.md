@@ -1,6 +1,7 @@
 # MeowHome
 
-MeowHome connects cat owners and prospective adopters. One account can publish a cat, apply for another user's cat, track applications and keep an adoption diary. The interface supports English and Traditional Chinese.
+MeowHome connects cat owners and prospective adopters. One account can publish a cat, apply for another user's cat, track applications and keep an adoption diary.
+The interface supports English and Traditional Chinese.
 
 ## Run locally
 
