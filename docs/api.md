@@ -4,6 +4,7 @@ The Express server serves the web pages and the JSON API. The browser uses a ses
 
 Successful reads and updates return HTTP 200. New records return 201. Errors contain an `error` message. Common error codes are 400 for invalid input, 401 for missing or incorrect credentials, 403 for insufficient permission, 404 for missing records, 409 for conflicts, 413 for payloads above the limit, 415 for unsupported request types, and 429 for too many failed sign-in attempts.
 
+
 ## Accounts
 
 - `GET /api/auth/me` returns the current user's ID, name, email and avatar, or `null` for guests.
