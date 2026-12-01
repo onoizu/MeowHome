@@ -50,7 +50,9 @@ The browser uses HTML, CSS and JavaScript and sends JSON requests to the Node.js
 
 ## Deployment
 
-The Netlify deployment is configured to run Express on Netlify Server, with PostgreSQL for application records and Netlify Blobs for uploaded images. On 30 November 2026, the public home page and adoption API both returned HTTP 404. Use the local SQLite setup above for the demonstration. [Deployment URL](https://meowhome-comp3421.netlify.app/) · [Deployment branch](https://github.com/onoizu/MeowHome/tree/netlify-deploy)
+Visitors can browse available cats and read public adoption diaries on the hosted site. To publish a listing or apply for a cat online, register an account on the site. The two test accounts above are for the local SQLite setup. [Open MeowHome](https://meowhome-comp3421.netlify.app/)
+
+The hosted version runs Express on Netlify Server. PostgreSQL stores accounts, listings, applications and diaries, and Netlify Blobs stores uploaded photos. On 1 December 2026, we verified that the public catalogue and diary feed loaded and that a newly registered user could sign out and sign back in to the same account. [Deployment source](https://github.com/onoizu/MeowHome/tree/netlify-deploy)
 
 ## Operational limits
 
