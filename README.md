@@ -24,6 +24,8 @@ The defaults work for local use. To override them, copy [`source/.env.example`](
 - `UPLOAD_DIRECTORY` defaults to `database/uploads` and stores uploaded photographs and avatars.
 - `PUBLIC_ORIGIN` is optional. Set it to the site's HTTPS origin when serving the local build through a reverse proxy.
 
+**Local data:** When run locally, MeowHome stores accounts and application data in `source/database/meowhome.sqlite` by default. This file is machine-local and is not included in Git, so a fresh setup on another computer starts with a separate database. Register a new account, or copy and configure the existing database file if you need to transfer local data. The hosted deployment uses a separate database.
+
 ### Try the adoption workflow
 
 Use a regular browser window and a private window to keep the two sessions separate. Both seeded accounts use the password `MeowHome2026!`.
