@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const target =
       new URLSearchParams(location.search).get("next") || "dashboard.html";
     const allowed =
-      /^(?:index|discover|cat|match|rehome|guides|stories|dashboard)\.html(?:\?[^#]*)?$/;
+      /^(?:index|discover|cat|match|rehome|guides|stories|dashboard)\.html(?:\?[^#]*)?(?:#checklist)?$/;
     location.href = allowed.test(target) ? target : "dashboard.html";
   }
   function mode(value) {

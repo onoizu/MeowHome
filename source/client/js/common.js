@@ -106,9 +106,14 @@ window.MeowUI = (() => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => box.classList.remove("visible"), 3500);
   }
+  // Netlify shortens /discover.html to /discover and /index.html to /.
+  function pageName(path) {
+    const name = path.split("/").filter(Boolean).pop() || "index";
+    return name.replace(/\.html$/, "");
+  }
   function requireUser() {
     if (MeowStore.user()) return true;
-    location.href = `login.html?next=${encodeURIComponent(location.pathname.split("/").pop() + location.search)}`;
+    location.href = `login.html?next=${encodeURIComponent(pageName(location.pathname) + ".html" + location.search + location.hash)}`;
     return false;
   }
   function empty(title, text, link = "discover.html", label = "Explore cats") {
@@ -140,12 +145,10 @@ window.MeowUI = (() => {
     document
       .querySelectorAll("[data-icon]")
       .forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
-    const page = location.pathname.split("/").pop() || "index.html";
+    const page = pageName(location.pathname);
     document.querySelectorAll(".desktop-nav a").forEach((a) => {
-      if (
-        a.getAttribute("href") === page ||
-        (page === "cat.html" && a.getAttribute("href") === "discover.html")
-      ) {
+      const destination = pageName(a.pathname);
+      if (!a.hash && (destination === page || (page === "cat" && destination === "discover"))) {
         a.setAttribute("aria-current", "page");
         a.closest(".nav-dropdown")?.classList.add("is-current");
       }

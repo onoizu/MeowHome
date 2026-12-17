@@ -39,7 +39,7 @@ window.MeowStore = (() => {
   }
   async function refresh() {
     const user = await request("/auth/me");
-    const isDiscoverPage = location.pathname.endsWith("/discover.html");
+    const isDiscoverPage = /\/discover(?:\.html)?\/?$/.test(location.pathname);
     const [cats, stories, applications, favourites, checklist] =
       await Promise.all([
         isDiscoverPage ? state.cats : request("/cats"),
