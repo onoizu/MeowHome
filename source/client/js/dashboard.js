@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               ${withdrawable ? actionButton(a.id, "withdrawn", "Withdraw") : ""}
               ${editable ? `<button class="btn btn-outline btn-small" type="button" data-edit-app="${esc(a.id)}">Edit application</button>` : ""}
               ${deletable ? `<button class="btn btn-danger btn-small" type="button" data-delete-app="${esc(a.id)}">Delete record</button>` : ""}
-              ${a.status === "completed" ? '<button class="btn btn-outline btn-small" type="button" data-new-diary>Write a diary</button>' : ""}
+              ${a.status === "completed" ? `<button class="btn btn-outline btn-small" type="button" data-new-diary="${esc(cat.id)}">Write a diary</button>` : ""}
             </div>
           </div>
         </article>`;
@@ -209,7 +209,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderProfile() {
     content.innerHTML =
       toolbar("My profile") +
-      `<div class="panel dashboard-profile"><form id="profile-edit-form"><fieldset class="profile-fields">
+      `<div class="panel dashboard-profile"><form novalidate id="profile-edit-form"><fieldset class="profile-fields">
         <div class="field">
           <span class="field-label" id="profile-avatar-label">Profile picture</span>
           <div class="profile-avatar-editor" role="group" aria-labelledby="profile-avatar-label">
@@ -225,14 +225,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="field"><label for="edit-email">Email address</label><input id="edit-email" name="email" value="${esc(user.email)}" required type="email" maxlength="254"></div>
         <div class="profile-form-actions"><button class="btn btn-small" type="submit">Save profile</button></div>
       </fieldset></form>
-      <form id="change-password-form" class="profile-password-form">
+      <form novalidate id="change-password-form" class="profile-password-form">
         <h3>Change password</h3>
         <div class="field"><label for="current-password">Current password</label><input id="current-password" name="currentPassword" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></div>
         <div class="field"><label for="new-password">New password</label><input id="new-password" name="newPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></div>
         <div class="profile-form-actions"><button class="btn btn-small" type="submit">Update password</button></div>
       </form><div class="form-navigation"><button class="btn btn-outline btn-small" type="button" data-logout>Sign out</button></div>
       <details><summary>Delete account</summary><p>Remove your listings, applications and diaries first. Accounts linked to completed adoptions must be kept.</p>
-        <form id="delete-account-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>
+        <form novalidate id="delete-account-form"><div class="field"><label for="delete-password">Confirm password</label><input id="delete-password" name="password" type="password" required autocomplete="current-password"></div>
         <button class="btn btn-danger btn-small" type="submit">Delete account</button></form>
       </details></div>`;
     const form = document.getElementById("profile-edit-form");
@@ -371,9 +371,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       accepted:
         "Accept this application and pause new applications for this cat?",
       withdrawn: "Withdraw this application?",
+      rejected: "Decline this application and end any reservation?",
     };
     const message = confirmationText[nextStatus];
-    if (message && !MeowI18n.confirm(message)) return;
+    if (message && !(await MeowI18n.confirm(message))) return;
 
     button.disabled = true;
     const saved = await MeowStore.updateApplication(button.dataset.app, nextStatus);
@@ -394,11 +395,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       await updateApplicationStatus(action);
       return;
     }
-    if (e.target.closest("[data-new-diary]")) openDiary();
+    const create = e.target.closest("[data-new-diary]");
+    if (create) openDiary(null, create.dataset.newDiary);
     const edit = e.target.closest("[data-edit-story]");
     if (edit) openDiary(edit.dataset.editStory);
     const remove = e.target.closest("[data-delete-story]");
-    if (remove && MeowI18n.confirm("Delete this diary entry?")) {
+    if (remove && await MeowI18n.confirm("Delete this diary entry?")) {
       if (await MeowStore.deleteStory(remove.dataset.deleteStory)) {
         render();
         U.toast("Diary deleted.");
@@ -406,14 +408,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (e.target.closest("[data-logout]")) logout();
     const catButton = e.target.closest("[data-delete-cat]");
-    if (catButton && MeowI18n.confirm("Delete this listing?")) {
+    if (catButton && await MeowI18n.confirm("Delete this listing?")) {
       if (await MeowStore.deleteCat(catButton.dataset.deleteCat)) {
         render();
         U.toast("Listing deleted.");
       } else U.toast(MeowStore.error());
     }
     const appButton = e.target.closest("[data-delete-app]");
-    if (appButton && MeowI18n.confirm("Delete this application record?")) {
+    if (appButton && await MeowI18n.confirm("Delete this application record?")) {
       if (await MeowStore.deleteApplication(appButton.dataset.deleteApp)) {
         render();
         U.toast("Application deleted.");
@@ -434,14 +436,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (ok) {
         e.target.reset();
         U.toast("Password changed.");
-      } else {
-        U.toast(MeowStore.error());
-        button.disabled = false;
-      }
+      } else U.toast(MeowStore.error());
+      button.disabled = false;
     }
     if (
       e.target.id === "delete-account-form" &&
-      MeowI18n.confirm("Delete your account permanently?")
+      await MeowI18n.confirm("Delete your account permanently?")
     ) {
       button.disabled = true;
       if (await MeowStore.deleteAccount(e.target.elements.password.value))
@@ -463,9 +463,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dialog = document.createElement("dialog");
     dialog.id = "edit-application-dialog";
     dialog.className = "dialog";
-    dialog.innerHTML = `<div class="dialog-inner"><h2>Edit application</h2><form id="edit-application-form">
+    dialog.innerHTML = `<div class="dialog-inner"><h2>Edit application</h2><form novalidate id="edit-application-form">
       <div class="field"><label for="update-app-name">Contact name</label><input id="update-app-name" name="name" required minlength="2" maxlength="60" value="${esc(app.name)}"></div>
-      <div class="field"><label for="update-app-email">Email address</label><input id="update-app-email" name="email" type="email" required value="${esc(app.email)}"></div>
+      <div class="field"><label for="update-app-email">Email address</label><input id="update-app-email" name="email" type="email" required maxlength="254" value="${esc(app.email)}"></div>
       <div class="field"><label for="update-app-experience">Experience</label><select id="update-app-experience" name="experience">${["First-time adopter", "Previously cared for a cat", "Currently have cats"].map((x) => `<option ${x === app.experience ? "selected" : ""}>${x}</option>`).join("")}</select></div>
       <div class="field"><label for="update-app-home">Home description</label><textarea id="update-app-home" name="home" maxlength="1000">${esc(app.home)}</textarea></div>
       <div class="field"><label for="update-app-reason">Adoption plans</label><textarea id="update-app-reason" name="reason" maxlength="1500">${esc(app.reason)}</textarea></div>
@@ -485,13 +485,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         render();
         U.toast("Application saved.");
       } else
-        dialog.querySelector(".form-error").textContent = MeowI18n.t(
-          MeowStore.error(),
-        );
+        dialog.querySelector(".form-error").textContent = MeowStore.error();
     });
     dialog.showModal();
   }
-  function openDiary(storyId = null) {
+  function openDiary(storyId, selectedCat) {
+    if (reading) return;
     const cats = adopted();
     if (!cats.length) {
       U.toast("You can write a diary after a completed adoption.");
@@ -507,9 +506,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     diaryImage = story?.image || "";
     const form = document.getElementById("diary-form");
     form.reset();
+    document.getElementById("photo-name").textContent = "No file chosen";
     form.elements.catId.innerHTML = cats
       .map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`)
       .join("");
+    if (selectedCat) form.elements.catId.value = selectedCat;
+    form.elements.catId.disabled = !!story;
     if (story) {
       form.elements.catId.value = story.catId;
       form.elements.title.value = story.title;
@@ -528,14 +530,18 @@ document.addEventListener("DOMContentLoaded", async () => {
       : "New diary entry";
     document.getElementById("diary-dialog").showModal();
   }
+  const choosePhoto = document.getElementById("choose-photo");
+  choosePhoto.addEventListener("click", () => document.getElementById("diary-image").click());
   document
     .getElementById("diary-image")
     .addEventListener("change", async (e) => {
       if (!e.target.files[0]) return;
       reading = true;
+      choosePhoto.disabled = true;
       document.getElementById("save-diary").disabled = true;
       try {
         diaryImage = await U.readImage(e.target.files[0]);
+        document.getElementById("photo-name").textContent = e.target.files[0].name;
         const preview = document.getElementById("diary-image-preview");
         preview.src = diaryImage;
         preview.hidden = false;
@@ -545,6 +551,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         e.target.value = "";
       } finally {
         reading = false;
+        choosePhoto.disabled = false;
         document.getElementById("save-diary").disabled = false;
       }
     });
@@ -559,9 +566,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           "Please add a title and at least 15 characters for your update.";
         return;
       }
-      const cat = MeowStore.cat(values.catId);
+      const cat = MeowStore.cat(e.target.elements.catId.value);
       const details = {
-        catId: values.catId,
+        catId: cat.id,
         title: values.title.trim(),
         text: values.text.trim(),
         image: diaryImage || cat.image,

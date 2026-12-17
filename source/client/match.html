@@ -19,6 +19,7 @@
     <script src="js/translations.js" defer></script>
     <script src="js/i18n.js" defer></script>
     <script src="js/common.js" defer></script>
+    <script src="js/forms.js" defer></script>
     <script src="js/match.js" defer></script>
   </head>
   <body>
@@ -89,7 +90,7 @@
               type="button"
               data-language="zh-Hant"
               lang="zh-Hant"
-              aria-label="切換至繁體中文"
+              aria-label="Switch to Traditional Chinese"
               aria-pressed="false"
             >
               繁體
@@ -134,7 +135,7 @@
             value="1"
             aria-label="Question progress"
           ></progress>
-          <form id="quiz-form">
+          <form novalidate id="quiz-form">
             <h2 id="question-title"></h2>
             <fieldset class="quiz-options" id="quiz-options">
               <legend class="sr-only">Choose one answer</legend>

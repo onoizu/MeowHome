@@ -52,9 +52,11 @@ The browser uses HTML, CSS and JavaScript and sends JSON requests to the Node.js
 
 Visitors can browse available cats and read public adoption diaries on the hosted site. To publish a listing or apply for a cat online, register an account on the site. The two test accounts above are for the local SQLite setup. [Open MeowHome](https://meowhome-comp3421.netlify.app/)
 
-The hosted version runs Express on Netlify Server. PostgreSQL stores accounts, listings, applications and diaries, and Netlify Blobs stores uploaded photos. On 1 December 2026, we verified that the public catalogue and diary feed loaded and that a newly registered user could sign out and sign back in to the same account. [Deployment source](https://github.com/onoizu/MeowHome/tree/netlify-deploy)
+The hosted version runs Express on Netlify Server. Both branches use the same browser files and API routes. PostgreSQL stores accounts, listings, applications and diaries, and Netlify Blobs stores uploaded photos. For a two-person test online, register two separate accounts and publish a new cat from one of them. The sample owners on the hosted site do not share the local test passwords. [Deployment source](https://github.com/onoizu/MeowHome/tree/netlify-deploy)
 
 ## Operational limits
+
+Select **EN** or **繁體** to change the interface and form messages. The operating system controls its file picker. User-written text stays in its original language.
 
 The open adoption feed checks for changes every 10 seconds while visible and when you return to its tab. Other open views can be refreshed to see changes from another session. Users arrange the handover directly using the contact information in the application. Live availability follows the Netlify Free plan's usage limits.
 

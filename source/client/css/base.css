@@ -1334,3 +1334,31 @@ html[lang="zh-Hant"] h2 {
     font-size: 10px;
   }
 }
+
+/* Field feedback and controls follow the selected site language. */
+.field-feedback {
+  margin: 5px 0;
+  scroll-margin: 2rem;
+}
+.field [aria-invalid="true"] {
+  border-color: var(--red);
+}
+.confirmation {
+  width: min(420px, calc(100% - 32px));
+}
+.confirmation .button-row {
+  margin-top: 22px;
+  justify-content: flex-end;
+}
+.diary-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.upload-area:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}

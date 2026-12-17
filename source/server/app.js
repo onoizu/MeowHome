@@ -83,6 +83,8 @@ function createApp(options = {}) {
   });
   app.use(express.static(path.join(source, "client")));
   app.use((error, req, res, next) => {
+    if (error.type === "entity.parse.failed")
+      return res.status(400).json({ error: "Please send valid JSON." });
     let status = error.status || 500;
     if (
       error.code?.startsWith("SQLITE_CONSTRAINT") ||

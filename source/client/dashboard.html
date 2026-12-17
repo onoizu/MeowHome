@@ -19,6 +19,7 @@
     <script src="js/translations.js" defer></script>
     <script src="js/i18n.js" defer></script>
     <script src="js/common.js" defer></script>
+    <script src="js/forms.js" defer></script>
     <script src="js/dashboard.js" defer></script>
   </head>
   <body>
@@ -89,7 +90,7 @@
               type="button"
               data-language="zh-Hant"
               lang="zh-Hant"
-              aria-label="切換至繁體中文"
+              aria-label="Switch to Traditional Chinese"
               aria-pressed="false"
             >
               繁體
@@ -162,7 +163,7 @@
             <span data-icon="close"></span>
           </button>
         </div>
-        <form id="diary-form">
+        <form novalidate id="diary-form">
           <div class="field">
             <label for="diary-cat">Your adopted cat *</label
             ><select id="diary-cat" name="catId" required></select>
@@ -177,17 +178,19 @@
               id="diary-text"
               name="text"
               minlength="15"
-              maxlength="2400"
+              maxlength="5000"
               required
             ></textarea>
           </div>
           <div class="field">
             <label for="diary-image">A photograph (optional)</label
-            ><input
-              id="diary-image"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-            /><img
+            >
+            <div class="diary-upload">
+              <button type="button" id="choose-photo" class="btn btn-outline btn-small">Choose file</button>
+              <span id="photo-name" role="status">No file chosen</span>
+              <input id="diary-image" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+            </div>
+            <img
               id="diary-image-preview"
               class="upload-preview"
               alt="Diary image preview"

@@ -90,6 +90,16 @@ test("MeowHome complete adoption flow", async (t) => {
     fs.rmSync(temp, { recursive: true, force: true });
   });
 
+  await t.test("malformed JSON returns a safe error without submitted data", async () => {
+    const response = await fetch(base + "/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "MeowHome" },
+      body: '{"password":"example"',
+    });
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "Please send valid JSON." });
+  });
+
   await t.test("empty database and real registration", async () => {
     assert.deepEqual((await guest("/cats")).data, []);
     assert.deepEqual((await guest("/stories")).data, []);

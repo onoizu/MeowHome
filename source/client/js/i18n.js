@@ -26,8 +26,10 @@ window.MeowI18n = (() => {
     if (dictionary[value]) return dictionary[value];
     if (reverse.has(value)) return value;
     const rules = [
+      [/^Please enter at least (\d+) characters\.$/, (_, n) => `請輸入至少 ${n} 個字元。`],
+      [/^Please enter at most (\d+) characters\.$/, (_, n) => `請輸入最多 ${n} 個字元。`],
       [/^(\d+) cats available$/, (_, n) => `目前有 ${n} 隻待領養貓咪`],
-      [/^(\d+) cats found$/, (_, n) => `共 ${n} 隻貓咪符合條件`],
+      [/^(\d+) cats? found$/, (_, n) => `共 ${n} 隻貓咪符合條件`],
       [
         /^(\d+) companions? (looking for a home|found)(.*)$/,
         (_, n, status, suffix) =>
@@ -105,6 +107,9 @@ window.MeowI18n = (() => {
       option.value = normalize(option.textContent);
     });
     document.documentElement.lang = language;
+    const switcher = document.querySelector('[data-language="zh-Hant"]');
+    if (switcher) switcher.setAttribute("aria-label",
+      language === "en" ? "Switch to Traditional Chinese" : "切換至繁體中文");
     const walker = document.createTreeWalker(
       document.documentElement,
       NodeFilter.SHOW_TEXT,
@@ -114,7 +119,7 @@ window.MeowI18n = (() => {
     document
       .querySelectorAll("[placeholder],[aria-label],[title],[alt],[label]")
       .forEach((el) => {
-        if (el.closest(ignored)) return;
+        if (el.closest("[data-no-translate]")) return;
         let saved = attributeOriginals.get(el) || {};
         for (const attr of attributes) {
           if (!el.hasAttribute(attr)) continue;
@@ -162,6 +167,29 @@ window.MeowI18n = (() => {
       new CustomEvent("language-changed", { detail: { language } }),
     );
   }
+  // Render both the question and the action buttons in the selected language.
+  function confirmAction(message) {
+    return new Promise((resolve) => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "dialog confirmation";
+      dialog.setAttribute("aria-labelledby", "confirm-question");
+      dialog.innerHTML = `<div class="dialog-inner">
+        <p id="confirm-question"></p>
+        <div class="button-row">
+          <button type="button" class="btn btn-outline btn-small" autofocus>Cancel</button>
+          <button type="button" class="btn btn-small" data-confirm>Confirm</button>
+        </div></div>`;
+      dialog.querySelector("p").textContent = message;
+      dialog.querySelector("button").onclick = () => dialog.close();
+      dialog.querySelector("[data-confirm]").onclick = () => dialog.close("yes");
+      dialog.onclose = () => {
+        dialog.remove();
+        resolve(dialog.returnValue === "yes");
+      };
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  }
   function init() {
     observer = new MutationObserver(schedule);
     apply();
@@ -183,7 +211,6 @@ window.MeowI18n = (() => {
     apply,
     setLanguage,
     getLanguage: () => language,
-    confirm: (message) => window.confirm(t(message)),
-    alert: (message) => window.alert(t(message)),
+    confirm: confirmAction,
   };
 })();

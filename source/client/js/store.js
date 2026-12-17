@@ -24,10 +24,15 @@ window.MeowStore = (() => {
       });
     } catch {
       throw Error(
-        "Cannot connect to the server. Open MeowHome through its local server address.",
+        "Cannot connect to MeowHome. Check your connection and try again.",
       );
     }
-    const data = await response.json().catch(() => null);
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw Error("The server could not complete this request.");
+    }
     if (!response.ok)
       throw Error(data?.error || "The server could not complete this request.");
     return data;

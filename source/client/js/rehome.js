@@ -79,23 +79,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function validateStep() {
     const current = document.querySelector(`[data-form-step="${step}"]`);
-    for (const field of current.querySelectorAll(
-      "input:not([type=file]),select,textarea",
-    )) {
-      if (!field.reportValidity()) return false;
-      if (
-        (field.tagName === "TEXTAREA" || field.type === "text") &&
-        field.required &&
-        !field.value.trim()
-      ) {
-        field.setCustomValidity("Please enter a value.");
-        field.reportValidity();
-        field.addEventListener("input", () => field.setCustomValidity(""), {
-          once: true,
-        });
-        return false;
-      }
-    }
+    if (!MeowForms.validate(current)) return false;
     if (step === 0 && reading) {
       document.getElementById("image-error").textContent =
         "Please wait for the photograph to finish loading.";
@@ -104,6 +88,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (step === 0 && !image) {
       document.getElementById("image-error").textContent =
         "Please add a photograph before continuing.";
+      document.getElementById("cat-image").focus();
       return false;
     }
     return true;
@@ -111,7 +96,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("cat-image").addEventListener("change", async (e) => {
     const error = document.getElementById("image-error");
     error.textContent = "";
-    if (!e.target.files[0]) return;
+    if (!e.target.files[0] || reading) return;
+    e.target.disabled = true;
     reading = true;
     try {
       image = await U.readImage(e.target.files[0]);
@@ -123,6 +109,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       e.target.value = "";
     } finally {
       reading = false;
+      e.target.disabled = false;
     }
   });
   document.getElementById("rehome-next").addEventListener("click", () => {
@@ -133,11 +120,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   document.getElementById("rehome-back").addEventListener("click", () => {
+    MeowForms.clear(form);
     step = Math.max(0, step - 1);
     render();
   });
   // Validate the visible step before moving focus.
-  form.noValidate = true;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (step !== 2) {
@@ -147,7 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       return;
     }
-    if (!document.getElementById("listing-consent").reportValidity()) return;
+    if (!validateStep()) return;
     if (!U.requireUser()) return;
     if (reading) return;
     const button = document.getElementById("publish-listing");

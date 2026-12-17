@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       el.value = params.get(k) || "";
       if (el.selectedIndex < 0) el.value = "";
     });
-    search.value = params.get("q") || "";
+    search.value = (params.get("q") || "").slice(0, 100);
     sort.value = params.get("sort") || "newest";
     if (sort.selectedIndex < 0) sort.value = "newest";
     const requestedPage = Number(params.get("page"));
@@ -146,7 +146,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
 
     if (total !== shownResults?.total)
-      resultCount.textContent = `${total} cats found`;
+      resultCount.textContent = total === 1 ? "1 cat found" : `${total} cats found`;
 
     if (snapshot.cats !== shownResults?.cats) {
       const cards = cats.map((cat) => MeowUI.catCard(cat)).join("");
