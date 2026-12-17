@@ -74,6 +74,8 @@ function createApp({ db, uploads, requestOrigin, secure = false }) {
   });
   app.use(express.static(path.join(source, "client")));
   app.use((error, req, res, next) => {
+    if (error.type === "entity.parse.failed")
+      return res.status(400).json({ error: "Please send valid JSON." });
     let status = error.status || 500;
     if (["23503", "23505", "23514"].includes(error.code)) status = 409;
     if (status === 500) console.error("Request failed:", error.code || error.name);

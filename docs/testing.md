@@ -1,8 +1,20 @@
 # MeowHome test results
 
-On the Netlify branch, the 11 API tests exercise temporary PostgreSQL and an in-memory image store. The SQLite and Chrome results below document the local version in the main branch.
+## Release checks, 18 December 2026
 
-The API suite runs over HTTP with an isolated SQLite database and a temporary upload directory. Run `npm test` from `source/`. The Node test runner counts ten subtests and their enclosing test.
+Run `npm test` in `source/` on the branch being checked. The SQLite branch uses a temporary database file and upload directory. The Netlify branch uses an isolated PostgreSQL instance and an in-memory image store. Neither suite calls the public site.
+
+| Check | Expected and observed result |
+| --- | --- |
+| SQLite API | 11 scenarios plus the enclosing suite passed (12/12). |
+| PostgreSQL API | The same scenarios and a migration test passed (13/13 including the enclosing suite). |
+| Invalid JSON | A malformed registration request returned 400 and a fixed error message without echoing the input. |
+| English forms | In Chrome with a Chinese locale, blank fields, a malformed email, short text, an invalid age, an unanswered quiz and unchecked consent all showed English feedback in EN mode. Switching languages updated the feedback. |
+| Mobile and desktop | All nine pages switched back to English at 360 and 1280 pixels without horizontal page overflow or script errors. |
+| Two browser sessions | The owner uploaded a photo, published and edited Milo's listing. The adopter saved Milo, found him in the quiz, applied and edited the application. The owner opened a discussion and accepted. Milo disappeared from search. |
+| Handover and diary | After handover, the adopter uploaded a private photo and reloaded the diary. The other session saw the entry only after publication. The author deleted it. Both the local and deployment branches passed this flow in isolation. |
+
+## Earlier checks
 
 The following cases were verified on 28 November 2026 using Node.js 25.5.0, SQLite and Chrome.
 

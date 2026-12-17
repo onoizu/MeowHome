@@ -111,7 +111,7 @@ function applications(db) {
       );
       if (status === "accepted")
         await db.prepare("UPDATE cats SET status='reserved' WHERE id=?").run(a.catId);
-      // 交接前双方都可取消已接受申请，猫咪重新开放，不丢失其他申请。
+      // Cancelling before handover reopens the listing without losing other applications.
       if (a.status === "accepted" && ["withdrawn", "rejected"].includes(status))
         await db.prepare("UPDATE cats SET status='available' WHERE id=?").run(
           a.catId,

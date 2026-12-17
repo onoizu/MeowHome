@@ -13,7 +13,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     location.href = allowed.test(target) ? target : "dashboard.html";
   }
   function mode(value) {
+    MeowForms.clear(form);
     register = value;
+    form.elements.name.disabled = !value;
+    form.elements.confirm.disabled = !value;
     document.getElementById("register-prompt").hidden = value;
     document.getElementById("name-field").hidden = !value;
     document.getElementById("confirm-field").hidden = !value;
@@ -40,6 +43,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     mode(true);
     form.elements.name.focus();
   });
+  mode(false);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     error.textContent = "";
@@ -47,7 +51,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       register &&
       form.elements.password.value !== form.elements.confirm.value
     ) {
-      error.textContent = MeowI18n.t("Passwords do not match.");
+      error.textContent = "Passwords do not match.";
       return;
     }
     button.disabled = true;
@@ -63,7 +67,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       else await MeowStore.signIn(email, password);
       next();
     } catch (err) {
-      error.textContent = MeowI18n.t(err.message);
+      error.textContent = err.message;
     } finally {
       button.disabled = false;
     }

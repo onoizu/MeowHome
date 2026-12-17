@@ -53,4 +53,4 @@ Titles are 1–90 characters and entries are 15–5000 characters. The visibilit
 
 ## Data relationships
 
-A user can own many cats, submit many applications and write many diaries. A cat can receive many applications and be linked to many diaries. The `adopterId` field is set on completed handover. Foreign keys and unique indexes enforce these relationships and limit each cat to one accepted or completed application. [SQLite schema](../source/database/schema.sql)
+A user can own many cats, submit many applications and write many diaries. A cat can receive many applications and be linked to many diaries. The `adopterId` field is set on completed handover. Foreign keys and unique indexes enforce these relationships and limit each cat to one accepted or completed application. [PostgreSQL schema](../source/netlify/database/migrations/20261130_initial/migration.sql)
