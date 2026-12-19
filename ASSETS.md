@@ -1,12 +1,5 @@
 # Asset credits
 
-## Design references
-
-- CHATCAT screenshot for the photo grid and navigation.
-- SPCA for the layout of adoption listings and introductory care information. [Animal adoption](https://www.spca.org.hk/zh-hant/adoption/animals-for-adoption/?sel_specie=3) · [Cat care](https://www.spca.org.hk/zh-hant/adoption/which-pet-is-for-you/which-pet-is-for-you-cats/)
-- HKSCDA for the photo-led layout and hover details. [HKSCDA](https://hkscda.com/)
-- Animal Defense League of Texas for the hero image and the sequence of home page sections. [ADL Texas](https://adltexas.org/)
-
 ## Photographs
 
 The sample catalogue uses locally bundled Unsplash photographs. See the [sample photo credits](source/client/assets/sample-cats/SOURCES.md) for photographers, originals and licensing. The following image files are also retained as project assets.
