@@ -1,7 +1,5 @@
 # Asset credits
 
-
-
 ## Photographs
 
 The sample catalogue uses locally bundled Unsplash photographs. See the [sample photo credits](source/client/assets/sample-cats/SOURCES.md) for photographers, originals and licensing. The following image files are also retained as project assets.
