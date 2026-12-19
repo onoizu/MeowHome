@@ -4,7 +4,6 @@
 
 ## Photographs
 
-
 The sample catalogue uses locally bundled Unsplash photographs. See the [sample photo credits](source/client/assets/sample-cats/SOURCES.md) for photographers, originals and licensing. The following image files are also retained as project assets.
 
 - `hero.jpg` [Image source](https://images.unsplash.com/photo-1495360010541-f48722b34f7d)
