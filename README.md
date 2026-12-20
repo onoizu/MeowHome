@@ -17,6 +17,7 @@ Open [MeowHome on localhost](http://127.0.0.1:3000/). The seed command creates t
 
 ### Environment variables
 
+
 The defaults work for local use. To override them, copy [`source/.env.example`](source/.env.example) to `source/.env` and edit the values. Relative paths are resolved from `source/`.
 
 - `HOST` and `PORT` default to `127.0.0.1` and `3000`.
