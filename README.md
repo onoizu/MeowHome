@@ -52,6 +52,7 @@ The browser uses HTML, CSS and JavaScript and sends JSON requests to the Node.js
 
 ## Deployment
 
+
 Visitors can browse available cats and read public adoption diaries on the hosted site. To publish a listing or apply for a cat online, register an account on the site. The two test accounts above are for the local SQLite setup. [Open MeowHome](https://meowhome-comp3421.netlify.app/)
 
 The hosted version runs Express on Netlify Server. Both branches use the same browser files and API routes. PostgreSQL stores accounts, listings, applications and diaries, and Netlify Blobs stores uploaded photos. For a two-person test online, register two separate accounts and publish a new cat from one of them. The sample owners on the hosted site do not share the local test passwords. [Deployment source](https://github.com/onoizu/MeowHome/tree/netlify-deploy)
